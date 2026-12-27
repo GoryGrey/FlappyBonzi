@@ -1,0 +1,4 @@
+# development scripts, extracted source material and test output (not part of the game distribution)
+dev/
+.cloud-attachments/
+.freebuff/
