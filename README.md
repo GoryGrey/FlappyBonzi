@@ -3,14 +3,16 @@
 **The world's most annoying desktop assistant is airborne — on stolen office cables!**
 
 FlappyBonzi is a small, ridiculous browser game that pretends to be a lost 2004
-shareware hit. It is Flappy Bird meets BonziBuddy with a cable-swing look: one
-button, one upward impulse per tap, and every tap shows Bonzi grab an overhead
-telephone, Ethernet or USB cable, swing up on it and let go as he coasts down.
-Swing through stacks of Windows error dialogs, grab bananas, survive five
-increasingly chaotic eras of Windows desktops, and beat your high score.
-Everything — the real extracted BonziBuddy animations, the original TruVoice
-"Sydney" voice lines, the chiptune soundtrack, the cable art and the graphics —
-lives in one self-contained `index.html`.
+shareware hit. It is Flappy Bird meets Tarzan in a retro Windows desktop: one
+button, one immediate upward swing per tap, and every tap makes Bonzi grab the
+single overhead telephone, Ethernet or USB cable that belongs to the open
+stretch he is in, swing up on it, release automatically near the top of the arc
+and fall under gravity. Time your swing to cross a high error-dialog gap on the
+upswing or a low gap on the downswing. Grab bananas, survive five increasingly
+chaotic eras of Windows desktops, and beat your high score. Everything — the
+real extracted BonziBuddy animations, the original TruVoice "Sydney" voice
+lines, the chiptune soundtrack, the cable art and the graphics — lives in one
+self-contained `index.html`.
 
 > 100% more gameplay. 100% less spyware.*
 > *Now with absolutely no toolbars!
@@ -27,65 +29,60 @@ lives in one self-contained `index.html`.
 | Start / restart | Same keys, or the on-screen buttons | Tap **PLAY NOW** / **Try Again** |
 | Mute / unmute | Speaker button (top right) or `M` | Speaker button (top right) |
 
-- **One-button FlappyBonzi movement.** The world scrolls forward at a constant
-  speed, gravity pulls Bonzi down, and each individual press or tap gives one
-  immediate upward impulse. Letting go needs no separate action. Holding a key
+- **One-button cable-swing control.** Each individual press or tap gives one
+  immediate upward impulse and grips the overhead cable. There is no hold or
+  release control: the cable lets go on its own after `SW.DUR = 0.30 s`, near
+  the top of the arc, then gravity takes over until the next tap. Holding a key
   or touch does not repeat. If you stop tapping, Bonzi falls and loses — there
-  is no automatic swing and no passive survival.
-- **Cable-swing presentation.** Every tap shows Bonzi reach up and grip an
-  overhead cable with his hand, arc upward while the cable flexes, then detach
-  cleanly as he starts to coast down. Cable anchors are repositioned overhead
-  when needed, so every valid tap always responds at once, wherever Bonzi is.
-  The cables are visual only: they never move him and never change collision.
+  is no autoplay, no timing prompt and no passive survival.
+- **The run starts on your first gameplay tap.** After **PLAY NOW** or **Try
+  Again**, Bonzi hovers in place with the world frozen and a `TAP / SPACE TO
+  SWING` hint until you press or tap the first time. Nothing drops before that.
+- **One cable per open space.** Levels are generated as pairs: each error-dialog
+  column spawns together with exactly one overhead cable in the open space just
+  before it. Cables scroll with their columns, are the only anchors on screen,
+  and always grip in Bonzi's raised hand. A tap on the same cable restarts the
+  swing at once; once Bonzi passes a column, the next tap grips the next open
+  space's cable (the old one detaches and snaps back).
+- **High and low gaps.** Gap centres alternate up and down so some gaps must be
+  taken on the upswing and others while falling. The first three gaps are extra
+  tall with small shifts; later gaps narrow and shift further with each era,
+  always well within what a few taps or a short fall can reach in the time
+  between two columns.
 - **Connectors per era.** Win98 uses coiled beige telephone cords (RJ11) and
   thick blue Ethernet cables (RJ45); later eras add dark USB cables (USB-A).
-  The wall plates, plugs and cable textures change with the era.
+  The compact wall plates, plugs and cable textures change with the era.
 - Dodge the columns of error dialogs. Each one you pass is **+1 point**.
 - Collect bananas for **+1**. Rare golden bananas are worth **+5**.
-- Speed rises and the gap narrows inside every era, so each new era starts a
-  little faster and tighter than the last.
-- Game over shows a fake Windows dialog: **Try Again** restarts instantly,
-  **Blame Microsoft** starts a short blame-shifting chain, and **Share** builds a
-  downloadable score card.
+- Speed rises, gaps narrow and the time between columns shrinks inside every
+  era, so each new era starts a little faster and tighter than the last.
+- Game over shows a fake Windows dialog: **Try Again** restarts the run and
+  waits for the first gameplay tap again, **Blame Microsoft** starts a short
+  blame-shifting chain, and **Share** builds a downloadable score card.
 
-### Z3R0 D4Y Films promo panel (permanent, silent, looping)
+### Z3R0 D4Y Films taskbar button (always visible, never blocking)
 
-The Z3R0 D4Y Films promotion is a **permanent animated panel outside the game
-canvas**, not a timed intro:
+The Z3R0 D4Y Films promotion is a **compact running-app button inside the retro
+Windows taskbar**, next to `FlappyBonzi.exe`. There is no separate side or
+bottom panel; gameplay uses the entire available viewport.
 
-- **Always there.** The panel is visible on the main menu, during gameplay, on
-  pause, on game over and in the score-card dialog. It never blocks the game,
-  never delays **PLAY NOW**, never steals focus or input, and never causes a
-  layout shift. **PLAY NOW** starts the run at once; there is no fullscreen
-  intro overlay and no skip button.
-- **Desktop:** the panel sits alongside the game canvas (about 20 % of the
-  viewport width, capped 200–330 px, 6:5 aspect). The canvas and panel are laid
-  out together by `fit()` before the first frame.
-- **Phones / portrait:** the panel becomes a compact strip (about 24 % of the
-  viewport height, 104–250 px, 6:5 aspect) directly below the game.
-- **Artwork entirely in inline SVG.** A beige CRT monitor with a typing DOS
-  prompt (`C:\>`), blinking cursor and dot-matrix green ASCII skull; a vintage
-  keyboard; the pixel **Z3R0 D4Y Films** wordmark; the distressed red
-  **THE INTERNET HAS A DARK HISTORY.** banner; the three category lines
-  (`Hackers. Malware.`, `Forgotten software.`, `Internet legends.`); the red
-  YouTube play icon and the glowing green **WATCH ON YOUTUBE.** button.
-  Scanlines, procedural static, analog streaks, RGB channel separation and a
-  CRT vignette sit over the top.
-- **Continuous silent loop.** The CRT builds (power-on → terminal → studio
-  identity), holds the finished artwork with the YouTube button lit, collapses
-  into a bright line and restarts, forever. No audio is generated by the panel.
-- **WATCH ON YOUTUBE** is a real link with a large touch target, hover
-  illumination, press state and visible keyboard focus ring. It opens
-  https://www.youtube.com/@zerodayfilms88 in a new tab. In a Telegram Mini App
-  it uses `Telegram.WebApp.openLink` when available, with the normal link as
-  fallback. The panel never redirects on its own.
-- **Reduced motion:** `prefers-reduced-motion: reduce` renders one complete
-  static hold frame with the button visible and no timeline movement.
-- **Single-purpose component:** the panel lives in
-  [`studio-intro/studio-intro.js`](studio-intro/studio-intro.js) with a
-  standalone demo at [`studio-intro/index.html`](studio-intro/index.html). The
-  same file is inlined into `index.html` for production. See
-  [`studio-intro/README.md`](studio-intro/README.md) for the API.
+- **Always there.** The button is drawn in the taskbar on the main menu, during
+  gameplay, on pause, on game over, in the blame dialog and on the score card.
+  It never blocks the game, never delays **PLAY NOW**, never steals focus or
+  input and never causes a layout shift. There is no promotional intro overlay.
+- **Animated CRT/skull icon + readable label.** A small beige CRT with a
+  flickering green dot-matrix skull, rolling scanline, periodic glitch and a
+  blinking red REC light sits beside the label **Z3R0 D4Y Films** (with a small
+  red play triangle when there is room). It reads like a running application in
+  the taskbar.
+- **Responsive.** On narrow phone taskbars the label shrinks to fit and the
+  `FlappyBonzi.exe` label shortens to `FlappyBonzi` so nothing overlaps.
+- **Opens YouTube in a new tab.** Clicking or tapping the button opens
+  https://www.youtube.com/@zerodayfilms88 in a new tab with
+  `rel="noopener noreferrer"`, and never swings Bonzi, starts a run or
+  restarts a game over. The button never redirects on its own.
+- **Reduced motion:** the game's animation respects `prefers-reduced-motion`
+  where applicable; the taskbar icon only animates subtly.
 
 ### Five eras of Windows
 
@@ -103,16 +100,22 @@ next era's dialogs and difficulty.
 | 4 | Malware Takeover | 30 | Toxic purple sky, falling green code rain, red sun | Scareware alerts, antivirus warnings, the Bonzi Worm, pop-ups | *Infected (Not Spyware)* |
 | 5 | Blue Screen of Death | 45 | The classic BSOD blue, drifting kernel text, blue clouds | Blue screens of death, fatal exceptions, not-responding ghosts | *Blue in the Face* |
 
-Difficulty per era (speed in units/s, gap in units, spacing in seconds; each era
-ramps from its start values to its end values):
+Difficulty per era (desktop reference speed in units/s, gap in units, seconds
+between columns; each era ramps from its start values to its end values):
 
-| Era | Speed | Gap | Spacing |
+| Era | Speed | Gap | Column interval |
 | --- | --- | --- | --- |
-| Windows 98 | 210 → 236 | 214 → 202 | 1.52 → 1.42 |
-| Windows XP | 240 → 266 | 200 → 188 | 1.40 → 1.32 |
-| Internet Explorer Chaos | 270 → 296 | 186 → 176 | 1.30 → 1.24 |
-| Malware Takeover | 300 → 324 | 174 → 164 | 1.22 → 1.17 |
-| Blue Screen of Death | 328 → 352 | 162 → 152 | 1.16 → 1.10 (keeps going) |
+| Windows 98 | 188 → 210 | 258 → 238 | 2.35 → 2.12 |
+| Windows XP | 214 → 238 | 236 → 218 | 2.12 → 1.94 |
+| Internet Explorer Chaos | 242 → 266 | 216 → 200 | 1.94 → 1.80 |
+| Malware Takeover | 270 → 294 | 198 → 184 | 1.80 → 1.70 |
+| Blue Screen of Death | 298 → 322 | 182 → 168 | 1.70 → 1.58 (keeps going) |
+
+Column spacing is `speed × interval`, about 440–520 px on desktop, which leaves
+room for visible swing arcs. On narrow screens the world speed scales with the
+viewport (`clamp(W / 820, 0.62, 1.0)`) and spacing is capped so exactly one
+cable always stays on screen for every tap; the time between columns stays the
+same as on desktop. The first three gaps get bonus height (+24/+16/+8 units).
 
 Your highest era is saved locally together with your best score and badges, so
 the menu shows how many eras you have unlocked.
@@ -153,21 +156,24 @@ the menu shows how many eras you have unlocked.
 
 ## Features
 
-- One file: `index.html` (~1.4 MB), all art, voice and the promo panel embedded
-  as Base64 / data URIs / inline SVG.
+- One file: `index.html` (~1.4 MB), all art, voice and the taskbar promo button
+  embedded as Base64 / data URIs / inline canvas code.
 - Vanilla HTML, CSS and JavaScript. Canvas 2D. No frameworks, no build step to play.
 - Zero backend, zero API calls, zero external requests, zero accounts, free to play.
 - Works offline, on GitHub Pages, and on phones and desktops.
-- Classic one-button FlappyBonzi movement (constant forward scroll, gravity,
-  one upward impulse per Space press or tap, fixed 120 Hz sub-steps), identical
-  to the pre-cable build.
-- Thick high-contrast cable art with recognizable RJ11 telephone, RJ45 Ethernet and
-  USB-A connectors, era-specific cable types, sway, highlights and tension vibration.
-- Cable-swing animation on every tap: grip, flex, upward arc and clean detach.
-  Anchors are visible overhead plates bolted to a rail and scroll with the world.
-- Permanent, silent, looping Z3R0 D4Y Films promo panel outside the canvas:
-  desktop side panel, mobile strip below the game, clickable WATCH ON YOUTUBE,
-  static under `prefers-reduced-motion`, no input stealing and no layout shift.
+- Classic one-button FlappyBonzi movement tuned for cable swings: constant
+  forward scroll, gravity (`GRAV = 1620`), one upward impulse per Space press or
+  tap (`IMPULSE = -470`), sub-stepped at 120 Hz, start-on-first-tap gate.
+- One cable per gap, generated with its obstacle column: anchor, short dangling
+  cable, compact era-specific connector (RJ11 / RJ45 / USB-A), sway, highlights
+  and tension vibration.
+- Cable-swing animation on every tap: grip in the raised hand, flex, upward arc,
+  automatic release near the top and a snapped-back dangling cable.
+- Consistent pose: one fixed raised-hand frame while gripping and one calm glide
+  frame while free, so the hand and mouth never flicker inconsistently.
+- Compact, animated Z3R0 D4Y Films running-app button inside the retro taskbar
+  (CRT/skull icon + label), visible in every state, clickable with mouse or
+  touch, opens YouTube in a new tab without swinging Bonzi; no separate panel.
 - Five themed eras with unique backgrounds, obstacle dialogs, cable connectors,
   music cues, level-up ribbons, Bonzi voice lines and era badges.
 - 62 pre-rendered Bonzi voice lines with priority, spacing, anti-repetition and
@@ -176,11 +182,13 @@ the menu shows how many eras you have unlocked.
   hit-tested through the active canvas transform, so the clickable area always
   matches the drawn button, including the animated game-over dialog scaling and
   every screen size. The score card is a true modal: it discards the game-over
-  hitboxes underneath and swallows backdrop clicks.
+  hitboxes underneath and swallows backdrop clicks. The taskbar promo keeps its
+  own hit region on the taskbar.
 - Share Score generates a 720×960 PNG score card on a canvas and uses the native
   Web Share API where available, with a clipboard + PNG download fallback.
 - Mouse, keyboard and touch controls. No page scroll, zoom or text selection
-  while playing. Responsive layout from narrow phones to wide monitors.
+  while playing. Responsive layout from narrow phones to wide monitors; the
+  canvas fills the available viewport.
 
 ---
 
@@ -209,10 +217,6 @@ FlappyBonzi/
   index.html                 complete self-contained game (the only thing Pages serves)
   README.md                  this file
   ASSETS.md                  asset sources, extraction methods, voice details and provenance
-  studio-intro/
-    studio-intro.js          reusable Z3R0 D4Y Films promo panel component (inlined by the build)
-    index.html               standalone demo / test page for the component
-    README.md                component API and usage
 ```
 
 Development-only scripts (ACS extraction, sprite packing, voice rendering,
@@ -221,42 +225,53 @@ playtest automation) and intermediate files are kept outside this distribution.
 ## Tech notes
 
 - **Rendering:** one low-resolution Canvas 2D back buffer (640 units tall, width
-  follows the viewport aspect) is upscaled with nearest-neighbor sampling for a
-  chunky pixel look. Dialog windows and era backdrop tiles are pre-rendered once
-  and tiled.
+  follows the full viewport aspect up to 1.9) is upscaled with nearest-neighbor
+  sampling for a chunky pixel look. Dialog windows and era backdrop tiles are
+  pre-rendered once and tiled.
 - **Levels:** `LEVELS` in the game defines five eras (thresholds 0/8/18/30/45),
-  each with its own speed/gap/spacing ramp, obstacle mix, voice lines, badge and
+  each with its own speed/gap/interval ramp, obstacle mix, voice lines, badge and
   backdrop recipe. `levelFor(score)` picks the era; `difficulty()` interpolates
-  inside it. `maybeLevelUp()` fires only when a scored obstacle pushes the score
-  over a threshold.
-- **Movement physics:** `GRAV = 1780`, `FLAP_V = -505`, `MAX_FALL = 850`.
-  `stepPlay()` adds gravity, clamps at the ceiling and moves obstacles and
-  bananas at the era's scroll speed; `flap()` sets the vertical speed to
-  `FLAP_V` once per valid input. The resulting trajectory is identical to the
-  pre-cable FlappyBonzi build (verified in `dev/test/swing.mjs`).
-- **Cable presentation:** `flap()` also calls `syncHand()` and `pickSwingAnchor()`
-  to grip the nearest idle on-screen overhead anchor (or reposition one overhead
-  at once). The cable is drawn from the anchor collar to the hand with tension
-  vibration, and `detachCable()` releases it after `SW.DUR = 0.30 s` so it snaps
-  back to dangling while Bonzi coasts. `drawCables()` only draws: it never writes
-  player position or collision state. Idle anchors hang near the upcoming gap
-  path and scroll with the world.
-- **Collision:** forgiving ellipse-vs-rectangle test (42×48 unit hitbox against
-  dialog columns inset by 5 units, 3 units of slack at the gap edge).
+  inside it (scale the speed with the viewport). `maybeLevelUp()` fires only
+  when a scored obstacle pushes the score over the next threshold.
+- **Start gate:** `resetRun()` sets `G.started = false` and places Bonzi at
+  `H * 0.42` with no velocity. `stepPlay()` returns early (with the HUD hint
+  pulsing) until the first `flap()` in the run sets `G.started = true`.
+- **Movement physics:** `GRAV = 1620`, `IMPULSE = -470`, `MAX_FALL = 780`,
+  `TOP_Y = 104` keeps the whole sprite below the anchors. `stepPlay()` adds
+  gravity, clamps at the ceiling, moves obstacles, cables and bananas at the era
+  speed, and `flap()` applies the impulse once per valid input plus the cable
+  grip. There is no hold/release state and no autoplay.
+- **Cable swings:** `SW = { HAND_X: -16, HAND_Y: -58, DUR: 0.30, GRAB_FRAC: 0.68,
+  ANCHOR_Y: 14, COLLAR: 19, IDLE_MIN: 86, IDLE_MAX: 128, PLUG: 0.72,
+  ANCHOR: 0.82, REL_DUR: 0.28 }`. `syncHand()` computes the raised-hand palm from
+  body tilt (`hand = body + rotate((-16, -58), rot)`). `spawnPipe()` creates the
+  column's gap and its single `cableBefore` anchor together; `cableForPlayer()`
+  picks the cable before the next column ahead. `grabCable()` holds it for
+  `SW.DUR`; `detachCable()` releases it (the cable snaps back to dangling).
+  `drawCables()` draws the taut cable from the anchor collar to the exact hand
+  position, or the dangling/released cable; it never writes physics state.
+- **Gap generator:** `pickGapCenter()` alternates high/low gap centres with a
+  pen-like random flip, growing shifts from 46–76 px to 86–118 px across the eras,
+  clamped to `[TOP_GAP + gap/2, GY - BOT_GAP - gap/2]` with `TOP_GAP = BOT_GAP = 62`.
+  The first three columns get extra gap height and small shifts.
+- **Collision:** ellipse-vs-rectangle test with the visible-body ellipse
+  `PRX = 27`, `PRY = 38` against dialog columns inset by 2 units and exact gap
+  edges. The ground is the taskbar; the ceiling clamps at `TOP_Y`.
 - **Scoring popups:** `gainScore()` doubles the points in golden mode *before*
   building the floating `+N` label, so the popup always shows what was earned.
+  `G.passLog` records each cleared column's phase (`up` / `apex` / `down`),
+  vertical speed, gap and whether a swing was attached.
 - **UI hit-testing:** `hot(id, x, y, w, h)` registers a region in the canvas's
   current user space and maps its corners through `ctx.getTransform()` into
   logical canvas space. Buttons drawn inside `translate()`/`scale()` (game-over
   dialog pop-in, blame dialog, pause dialog) therefore line up exactly with what
   is on screen. `G.hot` is rebuilt every frame; the score card clears it and
-  registers only its own controls plus a full-screen blocker.
-- **Promo panel layout:** `fit()` sizes the canvas and the `#studio-panel` host
-  together inside `#shell` (row on wide screens, column with a compact strip on
-  phones) before the first frame; the component fills its host. The panel runs
-  its own ~30 fps `requestAnimationFrame` loop and is independent from the game
-  state; game frames keep running underneath. `window.__studioPanel` is the live
-  instance (`start`, `stop`, `setLoop`, `setReducedMotion`, `getState`, `linkEl`).
+  registers only its own controls plus a full-screen blocker. The taskbar
+  registers the `studio` region (drawn again bright on game over and BSOD) and
+  `handleButton('studio')` opens the channel link in a new tab.
+- **Taskbar button:** `drawStudioTaskbarButton()` in the taskbar draws the
+  animated CRT/skull icon (`STUDIO_SKULL` bitmap, flicker, glitch, scanline,
+  REC dot) and a self-fitting label; `fit()` gives the canvas the full viewport.
 - **Audio:** music and SFX are synthesized at runtime; voice lines are 22.05 kHz
   mono MP3s (full sentences, trimmed at both ends) decoded with Web Audio at
   boot. A small voice manager handles priorities and gaps. `audioUnlock(hold)`
