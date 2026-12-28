@@ -166,6 +166,17 @@ phonetically for the engine; the on-screen subtitles show the written text.
   code; level 1 adds a 4×4 dither pattern, level 3 a tile of small pop-up ad
   banners and a giant faded IE "e", level 4 a tile of falling green code text,
   level 5 drifting monochrome kernel lines. No external images are used.
+- **Studio introduction artwork:** the Z3R0 D4Y Films ident is an original
+  inline-SVG reconstruction in `studio-intro/studio-intro.js` (inlined into
+  `index.html`). The monitor, keyboard, dot-matrix skull, DOS prompt, pixel
+  wordmark, distressed banner, category lines, YouTube icon and button are all
+  SVG paths/shapes/text built in code, with a 5×7 bitmap font defined in the
+  component. The supplied reference picture is only a design target: no raster
+  copy, Base64 image or `<image>` element of it is used. Scanlines, static,
+  analog streaks, RGB separation, the noise tile and every intro sound
+  (power-on, startup beeps, typing ticks, glitch burst, bass impact, button
+  chime, static bed) are generated procedurally at runtime with SVG, CSS and
+  Web Audio.
 - **Fonts:** system fonts only (Tahoma / Microsoft Sans Serif / Segoe UI /
   Verdana / Arial Black / Lucida Console stacks). No web fonts are loaded.
 

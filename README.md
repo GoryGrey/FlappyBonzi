@@ -15,6 +15,10 @@ self-contained `index.html`.
 
 **Play online:** https://gorygrey.github.io/FlappyBonzi/
 
+**Demo recording (menu → PLAY → studio intro → gameplay):**
+[demo/studio-intro-demo.mp4](demo/studio-intro-demo.mp4) (11.6 s, 1280×800,
+no audio track).
+
 ---
 
 ## How to play
@@ -33,6 +37,63 @@ self-contained `index.html`.
 - Game over shows a fake Windows dialog: **Try Again** restarts instantly,
   **Blame Microsoft** starts a short blame-shifting chain, and **Share** builds a
   downloadable score card.
+
+### Studio introduction (Z3R0 D4Y Films)
+
+FlappyBonzi opens with a short animated studio ident, like a publisher
+introduction at the start of a 2000s game. It promotes the Z3R0 D4Y Films
+YouTube channel: https://www.youtube.com/@zerodayfilms88
+
+The flow is:
+
+```
+Main menu → PLAY NOW → animated Z3R0 D4Y Films intro (5 s) → gameplay
+Game over → Try Again → gameplay immediately (no intro)
+```
+
+- **Never on its own.** The intro does not play when the page loads, during
+  gameplay, after a death, after Try Again, or on any schedule. It plays only
+  when you click/tap **PLAY NOW** (or press Space/Enter) on the main menu.
+  Return to the menu (reload) and press PLAY again to see it again.
+- **Artwork entirely in inline SVG.** A beige CRT monitor with a typing DOS
+  prompt (`C:\>`), a blinking cursor and a dot-matrix green ASCII skull; a
+  vintage keyboard; the pixel **Z3R0 D4Y Films** wordmark; the distressed red
+  **THE INTERNET HAS A DARK HISTORY.** banner; the three category lines; the red
+  YouTube play icon and the glowing green **WATCH ON YOUTUBE.** button. Scanlines,
+  procedural static, analog streaks, RGB channel separation and a CRT vignette
+  run over the top. No raster copy of the reference artwork is embedded.
+- **Timeline (5 s, configurable 3–5 s):** 0–0.5 s CRT power-on (black, electron
+  beam, startup sound); 0.5–1.5 s terminal wakes up (prompt types, cursor
+  blinks, skull draws in, phosphor glow, camera settles); 1.5–2.5 s studio
+  identity (letters glitch into place, banner and headline arrive, category
+  text appears, bass impact); 2.5–5 s completed artwork holds while the YouTube
+  button illuminates and stays clickable. A 0.3 s CRT collapse ends the ident.
+- **WATCH ON YOUTUBE** is a real link with a large touch target, hover
+  illumination, press state, visible keyboard focus ring and pointer cursor. It
+  opens https://www.youtube.com/@zerodayfilms88 in a new tab, pauses the
+  countdown while you are away, and resumes when you come back. In a Telegram
+  Mini App it uses `Telegram.WebApp.openLink` when that exists, with the normal
+  link as fallback; the Telegram SDK is never required. The intro never
+  redirects on its own.
+- **SKIP INTRO ›** (top right, or `Esc`) jumps straight into gameplay.
+- **Sound design:** a procedural Web Audio ident (CRT power-on, startup beeps,
+  typing ticks, skull whirr, glitch burst, cinematic bass impact, button chime,
+  faint static bed) scheduled on the audio clock, synced to the visuals,
+  respecting the mute setting, stopped at the end or on skip. The game
+  soundtrack starts only after the ident finishes, so the two never overlap.
+- **Accessibility:** modal dialog role, hidden text with the exact promotional
+  copy for screen readers, full keyboard support (Tab to the button, Enter to
+  open, Esc to skip), and `prefers-reduced-motion` support (glitch, static
+  flicker, RGB pulses, camera drift and CRT collapse are switched off; phases
+  resolve cleanly).
+- **Single-purpose component:** the intro lives in
+  [`studio-intro/studio-intro.js`](studio-intro/studio-intro.js) with a standalone
+  demo at [`studio-intro/index.html`](studio-intro/index.html). The same file is
+  inlined into `index.html` for production. See
+  [`studio-intro/README.md`](studio-intro/README.md) for the API.
+- **Permanent menu credit:** a small **A Z3R0 D4Y Films Production** link sits
+  at the bottom of the main menu and opens the same channel in a new tab. It is
+  the only other promotion; there are no intro ads, game-over ads or cooldowns.
 
 ### Five eras of Windows
 
@@ -100,7 +161,8 @@ the menu shows how many eras you have unlocked.
 
 ## Features
 
-- One file: `index.html` (~1.35 MB), all art and voice embedded as Base64 / data URIs.
+- One file: `index.html` (~1.4 MB), all art, voice and the studio intro
+  embedded as Base64 / data URIs / inline SVG.
 - Vanilla HTML, CSS and JavaScript. Canvas 2D. No frameworks, no build step to play.
 - Zero backend, zero API calls, zero external requests, zero accounts, free to play.
 - Works offline, on GitHub Pages, and on phones and desktops.
@@ -108,6 +170,11 @@ the menu shows how many eras you have unlocked.
 - Auto-pauses when the tab is hidden and resumes on tap.
 - Procedural Web Audio chiptune soundtrack + sound effects, started after the
   first tap (respects autoplay rules), with a persistent mute setting.
+- Animated Z3R0 D4Y Films studio introduction before gameplay: native inline
+  SVG artwork, cinematic CRT timeline, synchronized procedural audio, an
+  interactive WATCH ON YOUTUBE link and a SKIP INTRO control. All animation
+  loops, timers and audio stop when the intro ends; it costs nothing during
+  gameplay.
 - Five themed eras with unique backgrounds, obstacle dialogs, music cues,
   level-up ribbons, Bonzi voice lines and era badges.
 - 62 pre-rendered Bonzi voice lines with priority, spacing, anti-repetition and
@@ -146,9 +213,15 @@ No build step, no secrets, no server code. The site is just `index.html`.
 
 ```
 FlappyBonzi/
-  index.html   complete self-contained game (the only thing Pages serves)
-  README.md    this file
-  ASSETS.md    asset sources, extraction methods, voice details and provenance
+  index.html                 complete self-contained game (the only thing Pages serves)
+  README.md                  this file
+  ASSETS.md                  asset sources, extraction methods, voice details and provenance
+  studio-intro/
+    studio-intro.js          reusable Z3R0 D4Y Films intro component (inlined by the build)
+    index.html               standalone demo / test page for the component
+    README.md                component API and usage
+  demo/
+    studio-intro-demo.mp4    recording of menu → PLAY → intro → gameplay
 ```
 
 Development-only scripts (ACS extraction, sprite packing, voice rendering,
@@ -177,9 +250,18 @@ playtest automation) and intermediate files are kept outside this distribution.
   dialog pop-in, blame dialog, pause dialog) therefore line up exactly with what
   is on screen. `G.hot` is rebuilt every frame; the score card clears it and
   registers only its own controls plus a full-screen blocker.
+- **Studio intro:** a dedicated `G.state = 'intro'` freezes gameplay (no
+  physics, obstacle or score updates) while the intro overlay is visible. On
+  completion (or skip) the component tears down its animation loop, timers and
+  audio graph, and the game starts the run and its soundtrack. The component
+  (`studio-intro/studio-intro.js`) is dependency-free and reusable: it exposes
+  `start`, `skip`, `stop`, `finish`, `pause`, `resume`, `setDuration(3–5)`,
+  `setLink`, `setAudio`, `setReducedMotion`, `isActive`, `getState`, plus the
+  callbacks `onStart`, `onSkip`, `onComplete`.
 - **Audio:** music and SFX are synthesized at runtime; voice lines are 22.05 kHz
   mono MP3s (full sentences, trimmed at both ends) decoded with Web Audio at
-  boot. A small voice manager handles priorities and gaps.
+  boot. A small voice manager handles priorities and gaps. `audioUnlock(hold)`
+  can resume the context for the intro without starting the game music.
 - **Persistence key:** `flappybonzi.v1` in `localStorage`
   (`best`, `muted`, `ach`, `plays`, `bestBananas`, `seenBsod`, `level`).
 
