@@ -55,9 +55,9 @@ Suitable poses were located by rendering contact sheets of all 148 animations.
 | --- | --- | --- | --- |
 | Idle / menu | `Idle1_1` | 0–12 | 13-frame idle loop |
 | Menu greeting | `Greet` | 0–10 | waving hello |
-| **Cable swinging** | `Wave` (8, 10, 12, 14, 16, 18, 20, 22) | 8 | *Constructed*: no native cable-swing animation exists. The raised-arm Wave frames read as Bonzi gripping an overhead cable while his tap-impulse arc lifts him. |
+| **Cable swinging** | `Wave` (8, 10, 12, 14, 16, 18, 20, 22) | 8 | *Constructed*: no native cable-swing animation exists. The raised-arm Wave frames read as Bonzi gripping an overhead cable; the game rotates the sprite along the rope angle (`SW.ROT0 - theta`) so the gripping hand stays exactly on the taut cable while the hand follows the pendulum arc. |
 | **Free flight / glide** | `Explain` (0–7) | 8 | Arms spread, also used as the speaking gesture. `MoveDown` (4–7) is used as the falling pose after a missed grab. |
-| **Celebrating on the vine** | `MoveDown` | 4–7 | Bonzi hanging from his vine; shown on game over when you set a new best |
+| **Celebrating on game over** | `MoveDown` | 4–7 | Bonzi hanging pose; shown on game over when you set a new best (the score card draws the same sprite, no vine artwork) |
 | **Falling** | `Sad` | 0–7 | tumbling to the ground after a crash |
 | **Celebrating** | `Pleased` | 0,4,…,40,43 | celebration burst |
 | **Laughing** | `Giggle` | 0,2,…,20 | game-over reaction |

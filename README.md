@@ -4,11 +4,12 @@
 
 FlappyBonzi is a small, ridiculous browser game that pretends to be a lost 2004
 shareware hit. It is Flappy Bird meets Tarzan in a retro Windows desktop: one
-button, one immediate upward swing per tap, and every tap makes Bonzi grab the
-single overhead telephone, Ethernet or USB cable that belongs to the open
-stretch he is in, swing up on it, release automatically near the top of the arc
-and fall under gravity. Time your swing to cross a high error-dialog gap on the
-upswing or a low gap on the downswing. Grab bananas, survive five increasingly
+button, and every tap makes Bonzi grab the single overhead telephone, Ethernet
+or USB cable that belongs to the gap ahead. The hand becomes the bob of a real
+pendulum on that cable: the rope keeps its exact length and tension, the body
+hangs from the gripping hand, and on the upswing the hand lets go with its
+tangential velocity, so momentum carries Bonzi over the error-dialog gap and
+into the next fall. Time the grab to cross the gap on the flat of the arc. Grab bananas, survive five increasingly
 chaotic eras of Windows desktops, and beat your high score. Everything — the
 real extracted BonziBuddy animations, the original TruVoice "Sydney" voice
 lines, the chiptune soundtrack, the cable art and the graphics — lives in one
@@ -29,26 +30,35 @@ self-contained `index.html`.
 | Start / restart | Same keys, or the on-screen buttons | Tap **PLAY NOW** / **Try Again** |
 | Mute / unmute | Speaker button (top right) or `M` | Speaker button (top right) |
 
-- **One-button cable-swing control.** Each individual press or tap gives one
-  immediate upward impulse and grips the overhead cable. There is no hold or
-  release control: the cable lets go on its own after `SW.DUR = 0.30 s`, near
-  the top of the arc, then gravity takes over until the next tap. Holding a key
-  or touch does not repeat. If you stop tapping, Bonzi falls and loses — there
-  is no autoplay, no timing prompt and no passive survival.
+- **One-button pendulum swing.** Each press or tap grips the overhead cable of
+  the gap ahead and starts a swing. The hand follows `theta'' = -(g/L) sin(theta)`
+  from the grab angle; the energy is set once at the grab (target apex
+  `SW.APEX = 69.9°`, capped at `SW.ENERGY_CAP = 1.12×`) and then gravity alone
+  drives the arc. On the upswing at `SW.REL = 38.9°` the hand releases with its
+  tangential velocity `vx = ωL cos θ`, `vy = -ωL sin θ`, so there is no speed
+  jump, snap or teleport. A tap while attached lets go early. A tap that cannot
+  reach the cable yet is buffered (`SW.BUFFER = 0.46 s`) and grabs it the moment
+  it comes into reach, so no tap is lost. Holding a key or touch gives exactly
+  one swing; if you stop tapping, Bonzi falls and loses — no autoplay, no timing
+  prompt.
 - **The run starts on your first gameplay tap.** After **PLAY NOW** or **Try
   Again**, Bonzi hovers in place with the world frozen and a `TAP / SPACE TO
   SWING` hint until you press or tap the first time. Nothing drops before that.
-- **One cable per open space.** Levels are generated as pairs: each error-dialog
-  column spawns together with exactly one overhead cable in the open space just
-  before it. Cables scroll with their columns, are the only anchors on screen,
-  and always grip in Bonzi's raised hand. A tap on the same cable restarts the
-  swing at once; once Bonzi passes a column, the next tap grips the next open
-  space's cable (the old one detaches and snaps back).
-- **High and low gaps.** Gap centres alternate up and down so some gaps must be
-  taken on the upswing and others while falling. The first three gaps are extra
-  tall with small shifts; later gaps narrow and shift further with each era,
-  always well within what a few taps or a short fall can reach in the time
-  between two columns.
+- **One cable per gap.** Each error-dialog column spawns together with exactly
+  one overhead cable in the open space before it, at `SW.GRAB_FRAC = 0.347` of
+  the open width. The cable scrolls with its column, is the only anchor for that
+  gap, and always meets Bonzi's raised hand at the collar-to-hand distance. Once
+  Bonzi passes a column, the next tap grips the next gap's cable (the old one
+  springs back to dangle).
+- **Fair, reachable gaps.** Gap centres are generated inside a verified fair
+  band (`SW.GAP_LO..SW.GAP_HI`, 206–258 px on desktop) that the swing and its
+  tangential exit can reach with margin; the first three gaps are taller and
+  later gaps narrow and alternate between the band's high and low side. The
+  layout was tuned and checked with a headless bot over desktop and phone
+  widths, 30/60/120 Hz step rates and tap latencies up to 50 ms.
+- **Soft-follow camera.** The world scrolls at the level base speed plus a
+  bounded pull toward the home line (`SW.FOLLOW = 1.32`), so the swing can move
+  Bonzi forward on screen without ever drifting off the playfield.
 - **Connectors per era.** Win98 uses coiled beige telephone cords (RJ11) and
   thick blue Ethernet cables (RJ45); later eras add dark USB cables (USB-A).
   The compact wall plates, plugs and cable textures change with the era.
@@ -105,17 +115,16 @@ between columns; each era ramps from its start values to its end values):
 
 | Era | Speed | Gap | Column interval |
 | --- | --- | --- | --- |
-| Windows 98 | 188 → 210 | 258 → 238 | 2.35 → 2.12 |
-| Windows XP | 214 → 238 | 236 → 218 | 2.12 → 1.94 |
-| Internet Explorer Chaos | 242 → 266 | 216 → 200 | 1.94 → 1.80 |
-| Malware Takeover | 270 → 294 | 198 → 184 | 1.80 → 1.70 |
-| Blue Screen of Death | 298 → 322 | 182 → 168 | 1.70 → 1.58 (keeps going) |
+| Windows 98 | 454 → 480 | 258 → 238 | 1.20 → 1.14 |
+| Windows XP | 480 → 500 | 236 → 218 | 1.14 → 1.09 |
+| Internet Explorer Chaos | 500 → 519 | 216 → 200 | 1.09 → 1.05 |
+| Malware Takeover | 519 → 539 | 198 → 184 | 1.05 → 1.00 |
+| Blue Screen of Death | 539 → 558 | 182 → 168 | 1.00 → 0.96 (keeps going) |
 
-Column spacing is `speed × interval`, about 440–520 px on desktop, which leaves
-room for visible swing arcs. On narrow screens the world speed scales with the
-viewport (`clamp(W / 820, 0.62, 1.0)`) and spacing is capped so exactly one
-cable always stays on screen for every tap; the time between columns stays the
-same as on desktop. The first three gaps get bonus height (+24/+16/+8 units).
+Column spacing is `speed × interval`, about 540 px, and one tap per gap gives a
+steady rhythm of about 1.1 s per swing. The same base speed is used on desktop
+and phone widths; the soft-follow camera keeps Bonzi on screen. The first three
+gaps get bonus height (+24/+16/+8 units).
 
 Your highest era is saved locally together with your best score and badges, so
 the menu shows how many eras you have unlocked.
