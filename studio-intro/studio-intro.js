@@ -1,40 +1,35 @@
 /* ============================================================================
-   Z3R0 D4Y Films — animated studio introduction component
+   Z3R0 D4Y Films — animated studio promotional panel
    ----------------------------------------------------------------------------
-   Self-contained, reusable, zero dependencies. Reconstructs the studio ident
-   entirely with inline SVG, CSS and JavaScript (no raster artwork, no external
-   fonts, no network requests).
+   Self-contained, reusable, zero dependencies. Reconstructs the studio artwork
+   entirely with inline SVG, CSS and JavaScript (no raster images, no external
+   fonts, no network requests, no audio). It is a non-modal panel: it never
+   covers the host page, never captures keyboard/pointer input outside its own
+   YouTube button, and loops its CRT build/hold/collapse animation forever.
 
    Usage:
-     Z3R0StudioIntro.start({ duration: 5, link: 'https://www.youtube.com/@zerodayfilms88' });
-     Z3R0StudioIntro.skip();
-     Z3R0StudioIntro.stop();
-     const inst = Z3R0StudioIntro.create({ duration: 4, onComplete(info) {} });
-     inst.start();
+     <div id="promo" style="width:320px;height:267px"></div>
+     const panel = Z3R0StudioIntro.create({ mount: '#promo',
+       link: 'https://www.youtube.com/@zerodayfilms88' });
+     // starts automatically; or pass autostart: false and call panel.start()
 
    Options:
-     duration     3 .. 5 seconds (configurable, clamped)
-     link         YouTube destination URL
-     audio        true/false (default true)
-     audioCtx     optional existing AudioContext to reuse
-     audioDest    optional AudioNode destination (e.g. a master gain)
-     getMuted     optional () => boolean, checked when the intro starts
-     reducedMotion true | false | 'auto' (default 'auto')
-     onStart      called when the intro begins
-     onSkip       called when the intro is skipped
-     onComplete   called when the intro ends: ({ skipped: boolean })
-     mount        optional element to append the overlay to (default body)
+     mount         element or selector (required for create; default document.body)
+     link          YouTube destination URL (default the Z3R0 D4Y Films channel)
+     loop          loop length in seconds, 5 .. 16 (default 7.5)
+     reducedMotion true | false | 'auto' (default 'auto' follows the OS setting)
+     autostart     true | false (default true)
+     label         accessible description for the panel region
 
    Instance API:
-     start(opts)  skip()  stop()  finish()  destroy()
-     setDuration(sec)  setLink(url)  setAudio(opts)  setReducedMotion(v)
-     isActive()  getState()  element  svg  linkEl  skipEl
+     start()  stop()  destroy()
+     setLoop(sec)  setLink(url)  setReducedMotion(v)
+     isActive()  getState()  element  svg  linkEl
    ========================================================================== */
 (function (global) {
   'use strict';
 
   var DEFAULT_LINK = 'https://www.youtube.com/@zerodayfilms88';
-  var MIN_DURATION = 3, MAX_DURATION = 5, DEFAULT_DURATION = 5;
   var OUT_DUR = 0.30;                    /* CRT collapse at the end (seconds) */
   var P_START = 0.10, P_TERM = 0.30, P_ID = 0.50; /* phase boundaries (fraction of duration) */
   var VW = 1200, VH = 1000;
@@ -229,24 +224,16 @@
 
   /* ------------------------------------------------------------------- CSS */
   var CSS = [
-    '.si-root{position:fixed;inset:0;z-index:2147483000;background:#000;display:flex;align-items:center;justify-content:center;',
-    'padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);',
-    'touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;',
-    'font-family:Tahoma,Verdana,sans-serif;overflow:hidden;}',
-    '.si-root[hidden]{display:none;}',
-    '.si-stage{position:relative;flex:none;background:#000;overflow:hidden;isolation:isolate;}',
+    '.si-root{position:relative;width:100%;height:100%;background:#000;overflow:hidden;isolation:isolate;',
+    'touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;',
+    'font-family:Tahoma,Verdana,sans-serif;}',
+    '.si-stage{position:absolute;inset:0;background:#000;overflow:hidden;}',
     '.si-stage svg{display:block;width:100%;height:100%;transform-origin:50% 50%;}',
     '.si-noise{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:3;mix-blend-mode:screen;background-repeat:repeat;image-rendering:pixelated;}',
     '.si-cta{position:absolute;left:36.2%;top:69.4%;width:61.4%;height:22.8%;display:block;border-radius:14px;cursor:pointer;',
-    'background:transparent;text-indent:-9999px;overflow:hidden;pointer-events:none;z-index:2;outline:none;}',
-    '.si-cta.si-on{pointer-events:auto;}',
+    'background:transparent;text-indent:-9999px;overflow:hidden;pointer-events:auto;z-index:2;outline:none;touch-action:manipulation;}',
     '.si-cta:focus-visible{outline:3px solid #c9ffb8;outline-offset:2px;box-shadow:0 0 0 6px rgba(90,230,80,.35);}',
     '.si-sr{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}',
-    '.si-skip{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px);z-index:5;',
-    'background:rgba(8,14,8,.74);color:#bfe8b8;border:1px solid #3f8a3a;border-radius:5px;padding:10px 14px;min-height:40px;',
-    'font:bold 11px Tahoma,Verdana,sans-serif;letter-spacing:.09em;cursor:pointer;touch-action:manipulation;}',
-    '.si-skip:hover,.si-skip:focus-visible{color:#eaffd6;border-color:#8dff7a;outline:none;box-shadow:0 0 0 2px rgba(120,240,100,.3);}',
-    '.si-skip:active{transform:translateY(1px);}',
     '.si-root.si-hot #si-cta-border{stroke:#a4ff8e;}',
     '.si-root.si-hot #si-cta-inner{stroke:#3f9a3a;}',
     '.si-root.si-hot #si-cta-text path{fill:#d2ffc2;}',
@@ -558,142 +545,16 @@
     return noiseUri;
   }
 
-  /* ----------------------------------------------------------------- audio */
-  function getNoiseBuffer(ctx) {
-    if (ctx.__siNoise) return ctx.__siNoise;
-    var len = Math.floor(ctx.sampleRate * 1.0);
-    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    var d = buf.getChannelData(0);
-    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    ctx.__siNoise = buf;
-    return buf;
-  }
-
-  function stopIntroAudio(S, closeOwn) {
-    var a = S.audio;
-    if (!a) return;
-    S.audio = null;
-    try { a.srcs.forEach(function (s) { try { s.onended = null; s.stop(); } catch (e) {} }); } catch (e) {}
-    try { if (a.bus) a.bus.disconnect(); } catch (e) {}
-    if (a.ownCtx && a.ctx && closeOwn !== false) { try { a.ctx.close(); } catch (e) {} }
-  }
-
-  function startIntroAudio(S) {
-    var o = S.opts;
-    if (!o.audio) return;
-    var muted = typeof o.getMuted === 'function' ? !!o.getMuted() : !!o.muted;
-    if (muted) return;
-    try {
-      var ctx = o.audioCtx;
-      var ownCtx = false;
-      if (!ctx) {
-        var AC = global.AudioContext || global.webkitAudioContext;
-        if (!AC) return;
-        ctx = new AC();
-        ownCtx = true;
-      }
-      if (ctx.state === 'suspended' && ctx.resume) ctx.resume().catch(function () {});
-      var dest = o.audioDest || ctx.destination;
-      var bus = ctx.createGain(); bus.gain.value = 0.85; bus.connect(dest);
-      var noiseBuf = getNoiseBuffer(ctx);
-      var srcs = [];
-      var D = S.duration;
-      var now = ctx.currentTime + 0.035;
-
-      function tone(type, f1, f2, t, dur, vol) {
-        var osc = ctx.createOscillator(), g = ctx.createGain();
-        var t0 = Math.max(ctx.currentTime, now + t);
-        osc.type = type;
-        osc.frequency.setValueAtTime(Math.max(20, f1), t0);
-        if (f2 && f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
-        g.gain.setValueAtTime(0.0001, t0);
-        g.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.012, dur * 0.3));
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-        osc.connect(g); g.connect(bus);
-        osc.start(t0); osc.stop(t0 + dur + 0.04);
-        srcs.push(osc);
-      }
-      function nz(t, dur, vol, ftype, freq, delay) {
-        var s = ctx.createBufferSource(); s.buffer = noiseBuf;
-        var f = ctx.createBiquadFilter(); f.type = ftype || 'bandpass'; f.frequency.value = freq || 1800; f.Q.value = 0.7;
-        var g = ctx.createGain();
-        var t0 = Math.max(ctx.currentTime, now + t);
-        g.gain.setValueAtTime(0.0001, t0);
-        g.gain.linearRampToValueAtTime(vol, t0 + 0.008);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-        s.connect(f); f.connect(g); g.connect(bus);
-        s.start(t0, (delay === undefined ? Math.random() * 0.4 : delay) % 0.9);
-        s.stop(t0 + dur + 0.05);
-        srcs.push(s);
-      }
-
-      /* continuous faint analog static bed */
-      var bed = ctx.createBufferSource(); bed.buffer = noiseBuf; bed.loop = true;
-      var bf = ctx.createBiquadFilter(); bf.type = 'bandpass'; bf.frequency.value = 2200; bf.Q.value = 0.5;
-      var bg = ctx.createGain();
-      bg.gain.setValueAtTime(0.0001, now);
-      bg.gain.linearRampToValueAtTime(0.055, now + 0.25);
-      bg.gain.setValueAtTime(0.055, Math.max(now + 0.4, now + D - 0.55));
-      bg.gain.linearRampToValueAtTime(0.0001, now + D - 0.15);
-      bed.connect(bf); bf.connect(bg); bg.connect(bus);
-      bed.start(now); bed.stop(now + D + 0.05);
-      srcs.push(bed);
-
-      /* 0.0-0.5s: CRT power-on */
-      tone('sine', 135, 34, 0, 0.45, 0.5);
-      tone('sine', 7200, 11200, 0.02, 0.55, 0.02);
-      nz(0, 0.34, 0.24, 'highpass', 3400);
-
-      /* 0.5-1.5s: retro startup beeps + terminal typing */
-      var t1 = P_START * D;
-      tone('square', 523, 523, t1 + 0.03, 0.07, 0.1);
-      tone('square', 784, 784, t1 + 0.12, 0.07, 0.1);
-      tone('square', 1046, 1046, t1 + 0.21, 0.15, 0.1);
-      var span = (P_TERM - P_START) * D;
-      for (var i = 0; i < 4; i++) {
-        var tt = t1 + (0.06 + i * 0.105) * span;
-        tone('square', 1750, 1050, tt, 0.026, 0.055);
-        nz(tt, 0.024, 0.09, 'highpass', 2600);
-      }
-      /* skull materialise whirr */
-      tone('sawtooth', 150, 430, t1 + 0.30 * span, 0.5, 0.032);
-      nz(t1 + 0.28 * span, 0.55, 0.035, 'bandpass', 900);
-
-      /* 1.5-2.5s: glitch + cinematic bass impact + category blips */
-      var t2 = P_TERM * D, span2 = (P_ID - P_TERM) * D;
-      nz(t2, 0.13, 0.3, 'bandpass', 1400);
-      tone('square', 1400, 110, t2, 0.12, 0.13);
-      var ti = t2 + 0.24 * span2;
-      tone('sine', 66, 30, ti, 0.78, 0.82);
-      tone('sawtooth', 98, 48, ti, 0.32, 0.1);
-      nz(ti, 0.45, 0.5, 'lowpass', 210);
-      for (var ci = 0; ci < 3; ci++) {
-        tone('square', 1300, 1300, t2 + (0.46 + ci * 0.11) * span2, 0.03, 0.035);
-      }
-
-      /* 2.5s: YouTube button illuminates */
-      var t3 = P_ID * D;
-      tone('triangle', 1046, 1046, t3, 0.3, 0.09);
-      tone('triangle', 1568, 1568, t3 + 0.09, 0.34, 0.07);
-      nz(t3, 0.22, 0.04, 'highpass', 5000);
-
-      S.audio = { ctx: ctx, bus: bus, srcs: srcs, ownCtx: ownCtx };
-    } catch (e) { /* audio unavailable: the intro stays silent */ }
-  }
-
-  /* ------------------------------------------------------------- instance */
+    /* ------------------------------------------------------------- instance */
   function create(userOpts) {
     userOpts = userOpts || {};
     var o = {
-      duration: DEFAULT_DURATION, link: DEFAULT_LINK, audio: true,
-      audioCtx: null, audioDest: null, getMuted: null, muted: false,
-      reducedMotion: 'auto', onStart: null, onSkip: null, onComplete: null,
-      mount: null
+      link: DEFAULT_LINK, loop: 7.5, reducedMotion: 'auto', autostart: true,
+      mount: null, label: 'Z3R0 D4Y Films promotional panel with a YouTube link'
     };
     for (var k in userOpts) if (Object.prototype.hasOwnProperty.call(userOpts, k) && userOpts[k] !== undefined) o[k] = userOpts[k];
-    o.duration = clamp(Number(o.duration) || DEFAULT_DURATION, MIN_DURATION, MAX_DURATION);
+    o.loop = clamp(Number(o.loop) || 7.5, 5, 16);
 
-    /* inject the stylesheet once per document */
     if (!document.getElementById(STYLE_ID)) {
       var st = document.createElement('style');
       st.id = STYLE_ID; st.textContent = CSS;
@@ -701,13 +562,9 @@
     }
 
     var root = document.createElement('div');
-    root.id = 'si-root';
-    root.className = 'si-root';
-    root.hidden = true;
-    root.setAttribute('role', 'dialog');
-    root.setAttribute('aria-modal', 'true');
-    root.setAttribute('aria-label', 'Z3R0 D4Y Films studio introduction');
-    root.setAttribute('tabindex', '-1');
+    root.className = 'si-root si-panel';
+    root.setAttribute('role', 'complementary');
+    root.setAttribute('aria-label', o.label);
 
     var stage = document.createElement('div');
     stage.className = 'si-stage';
@@ -716,11 +573,10 @@
     var noise = document.createElement('div');
     noise.className = 'si-noise';
     var cta = document.createElement('a');
-    cta.className = 'si-cta';
+    cta.className = 'si-cta si-on';
     cta.href = o.link;
     cta.target = '_blank';
     cta.rel = 'noopener noreferrer';
-    cta.tabIndex = -1;
     cta.setAttribute('aria-label', 'Watch Z3R0 D4Y Films on YouTube (opens in a new tab)');
     cta.textContent = 'WATCH ON YOUTUBE';
     var sr = document.createElement('p');
@@ -729,18 +585,13 @@
     stage.appendChild(sr);
     stage.appendChild(noise);
     stage.appendChild(cta);
-    var skipBtn = document.createElement('button');
-    skipBtn.type = 'button';
-    skipBtn.className = 'si-skip';
-    skipBtn.textContent = 'SKIP INTRO \u203A';
-    skipBtn.setAttribute('aria-label', 'Skip studio introduction');
     root.appendChild(stage);
-    root.appendChild(skipBtn);
 
     var mount = o.mount || document.body;
+    if (typeof mount === 'string') mount = document.querySelector(mount);
+    if (!mount) mount = document.body;
     mount.appendChild(root);
 
-    /* collect element refs */
     function $(id) { return svg.querySelector('#' + id); }
     var els = {
       svg: svg,
@@ -766,13 +617,9 @@
     if (noiseUri !== '') noise.style.backgroundImage = 'url("' + getNoiseUri() + '")';
 
     var S = {
-      opts: o, root: root, stage: stage, svg: svg, els: els, noise: noise,
-      cta: cta, skipBtn: skipBtn,
-      active: false, paused: false, skipped: false,
-      tl: 0, duration: o.duration, raf: 0, lastTs: 0,
-      audio: null, ownCtx: false,
-      reduced: false, ctaOn: false, ctaAppearT: 0,
-      lastNoiseK: -1
+      opts: o, root: root, stage: stage, svg: svg, els: els, noise: noise, cta: cta,
+      active: false, tl: 0, duration: o.loop, raf: 0, lastTs: 0, lastRender: 0,
+      reduced: false, ctaOn: true, lastNoiseK: -1, mql: null, onMql: null
     };
 
     function resolveReduced() {
@@ -781,37 +628,16 @@
       if (rm === false) return false;
       try { return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
     }
-
-    /* stage fit: preserve the 6:5 artwork aspect inside the available viewport */
-    function fit() {
-      var rw = global.innerWidth || document.documentElement.clientWidth || 1200;
-      var rh = global.innerHeight || document.documentElement.clientHeight || 1000;
-      var cs = global.getComputedStyle ? global.getComputedStyle(root) : null;
-      var pt = cs ? parseFloat(cs.paddingTop) || 0 : 0;
-      var pr = cs ? parseFloat(cs.paddingRight) || 0 : 0;
-      var pb = cs ? parseFloat(cs.paddingBottom) || 0 : 0;
-      var pl = cs ? parseFloat(cs.paddingLeft) || 0 : 0;
-      var aw = Math.max(1, rw - pl - pr), ah = Math.max(1, rh - pt - pb);
-      var s = Math.min(aw / VW, ah / VH);
-      var w = Math.max(1, Math.floor(VW * s)), h = Math.max(1, Math.floor(VH * s));
-      stage.style.width = w + 'px';
-      stage.style.height = h + 'px';
-    }
-
     function setCtaOn(on) {
       if (S.ctaOn === on) return;
       S.ctaOn = on;
       cta.classList.toggle('si-on', on);
       cta.tabIndex = on ? 0 : -1;
     }
-
-    function applyLink(url) {
-      o.link = url || DEFAULT_LINK;
-      cta.href = o.link;
-    }
+    function applyLink(url) { o.link = url || DEFAULT_LINK; cta.href = o.link; }
     applyLink(o.link);
+    setCtaOn(true);
 
-    /* ------------------------------------------------------------ render */
     function setTransform(node, tx, ty, skewX, scaleY) {
       var cx = tx.cx, cy = tx.cy;
       node.setAttribute('transform',
@@ -821,6 +647,7 @@
         'translate(' + (-cx).toFixed(2) + ' ' + (-cy).toFixed(2) + ')');
     }
 
+    /* Render one frame of the loop at time tl (0 .. duration). */
     function render(tl) {
       var D = S.duration;
       var reduced = S.reduced;
@@ -1006,40 +833,14 @@
         }
       }
 
-      /* --- WATCH ON YOUTUBE button --- */
-      var ctaStart = P_ID * D;
-      var ctaA = clamp((tl - ctaStart) / 0.30, 0, 1);
-      if (tl < ctaStart) {
-        els.cta.setAttribute('opacity', '0');
-        els.ctaGlow.setAttribute('opacity', '0');
-        setCtaOn(false);
-      } else {
-        setCtaOn(true);
-        var sc;
-        if (reduced) {
-          els.cta.setAttribute('opacity', ctaA >= 0.5 ? '1' : '0');
-          sc = 1;
-        } else {
-          els.cta.setAttribute('opacity', clamp(ctaA * 2.2, 0, 1).toFixed(2));
-          sc = 0.8 + 0.2 * easeOutBack(ctaA);
-        }
-        els.ctaIn.setAttribute('transform',
-          'translate(800 810) scale(' + sc.toFixed(4) + ') translate(-800 -810)');
-        /* icon pops in slightly behind the button */
-        var ytA = clamp((tl - ctaStart - 0.06) / 0.26, 0, 1);
-        var ys = 0.6 + 0.4 * easeOutBack(ytA);
-        els.yt.setAttribute('transform',
-          'translate(579 816) scale(' + ys.toFixed(3) + ') translate(-579 -816)');
-        els.yt.setAttribute('opacity', clamp(ytA * 2, 0, 1).toFixed(2));
-        /* illumination: burst on appear, calm breathing pulse afterwards */
-        var glow;
-        if (reduced) glow = 0.25;
-        else {
-          var burst = Math.max(0, 1 - ctaA) * 0.45;
-          glow = 0.18 + 0.10 * Math.sin(tl * 3.1) + burst;
-        }
-        els.ctaGlow.setAttribute('opacity', clamp(glow, 0, 1).toFixed(2));
-      }
+      /* --- WATCH ON YOUTUBE button: always visible and clickable --- */
+      setCtaOn(true);
+      els.cta.setAttribute('opacity', '1');
+      els.ctaIn.setAttribute('transform', 'translate(800 810) scale(1) translate(-800 -810)');
+      els.yt.setAttribute('transform', 'translate(579 816) scale(1) translate(-579 -816)');
+      els.yt.setAttribute('opacity', '1');
+      var ctaGlow = reduced ? 0.25 : (0.22 + 0.12 * Math.sin(tl * 3.1));
+      els.ctaGlow.setAttribute('opacity', clamp(ctaGlow, 0, 1).toFixed(2));
 
       /* --- scanlines, rolling band, vignette, noise --- */
       var scanRamp = smooth(clamp((p - 0.05) / 0.18, 0, 1));
@@ -1131,131 +932,97 @@
       }
     }
 
+
     /* ---------------------------------------------------------- lifecycle */
-    function cancelRaf() {
-      if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
+    function cancelRaf() { if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; } }
+
+    function renderStill() {
+      S.reduced = true;
+      root.classList.add('si-reduced');
+      S.tl = S.duration * 0.62;
+      render(S.tl);
+      svg.style.transform = ''; svg.style.opacity = '';
+    }
+    function renderMotion(ts) {
+      root.classList.remove('si-reduced');
     }
 
-    function loop(ts) {
+    function frame(ts) {
       if (!S.active) return;
-      S.raf = requestAnimationFrame(loop);
-      var dt = S.lastTs ? (ts - S.lastTs) / 1000 : 0;
+      S.raf = requestAnimationFrame(frame);
+      if (S.reduced) return;
+      if (!S.lastTs) S.lastTs = ts;
+      var dt = (ts - S.lastTs) / 1000;
       S.lastTs = ts;
       if (!(dt > 0)) dt = 0;
-      if (dt > 0.5) dt = 0.5; /* keep wall-clock duration even after a long frame; audio is scheduled on the audio clock */
-      if (!S.paused) S.tl += dt;
-      render(S.tl);
-      if (S.tl >= S.duration) complete(S.skipped);
-    }
-
-    function hide() {
-      S.active = false; S.paused = false;
-      cancelRaf();
-      root.hidden = true;
-      root.classList.remove('si-hot', 'si-pressed', 'si-reduced');
-      setCtaOn(false);
-      svg.style.transform = ''; svg.style.opacity = '';
-      document.removeEventListener('visibilitychange', onVis);
-      global.removeEventListener('blur', onBlur);
-      global.removeEventListener('focus', onFocus);
-      global.removeEventListener('resize', fit);
-      global.removeEventListener('orientationchange', onResizeOrient);
-    }
-
-    function complete(skipped) {
-      if (!S.active) return;
-      var cb = o.onComplete;
-      var wasSkipped = !!skipped;
-      if (skipped && typeof o.onSkip === 'function') { try { o.onSkip(); } catch (e) {} }
-      stopIntroAudio(S, true);
-      hide();
-      if (typeof cb === 'function') { try { cb({ skipped: wasSkipped }); } catch (e) {} }
-    }
-
-    function skip() {
-      if (!S.active) return;
-      if (S.skipped) return;
-      S.skipped = true;
-      S.paused = false;
-      stopIntroAudio(S, true);
-      /* jump to the end of the collapse so the hand-off is effectively instant */
-      S.tl = Math.max(S.tl, S.duration - 0.14);
-    }
-
-    function finish() {
-      if (!S.active) return;
-      S.tl = S.duration;
-    }
-
-    function stop() {
-      if (!S.active) return;
-      stopIntroAudio(S, true);
-      hide();
-    }
-
-    function onVis() {
-      if (document.hidden && S.active && !S.paused) pause();
-      else if (!document.hidden && S.active && S.paused) resume();
-    }
-    function onBlur() {
-      if (S.active && !S.paused && S.tl < S.duration - OUT_DUR) pause();
-    }
-    function onFocus() {
-      if (S.active && S.paused) resume();
-    }
-    function onResizeOrient() { setTimeout(fit, 120); }
-
-    function pause() {
-      if (!S.active) return;
-      S.paused = true;
-      S.lastTs = 0;
-      stopIntroAudio(S, false);
-    }
-    function resume() {
-      if (!S.active) return;
-      S.paused = false;
-      S.lastTs = 0;
-      S.ctaAppearT = S.ctaAppearT || 0;
-    }
-
-    function start(opts) {
-      if (S.active) return false;
-      if (opts && typeof opts === 'object') {
-        if (opts.duration !== undefined) S.duration = clamp(Number(opts.duration) || DEFAULT_DURATION, MIN_DURATION, MAX_DURATION);
-        else S.duration = clamp(Number(o.duration) || DEFAULT_DURATION, MIN_DURATION, MAX_DURATION);
-        if (opts.link !== undefined) applyLink(opts.link);
-      } else {
-        S.duration = clamp(Number(o.duration) || DEFAULT_DURATION, MIN_DURATION, MAX_DURATION);
+      if (dt > 0.5) dt = 0.5;
+      S.tl += dt;
+      if (S.tl >= S.duration) S.tl = S.tl % S.duration;
+      /* ~30 fps SVG updates are plenty for the CRT ambience and keep the game loop light */
+      if (ts - S.lastRender >= 30) {
+        S.lastRender = ts;
+        render(S.tl);
       }
-      o.duration = S.duration;
-      S.reduced = resolveReduced();
-      S.active = true; S.paused = false; S.skipped = false;
-      S.tl = 0; S.lastTs = 0; S.lastNoiseK = -1;
-      S.ctaAppearT = 0;
-      root.hidden = false;
-      root.classList.toggle('si-reduced', S.reduced);
-      root.classList.remove('si-hot', 'si-pressed');
+    }
+
+    function applyReduced() {
+      var red = resolveReduced();
+      if (red) {
+        S.reduced = true;
+        renderStill();
+      } else {
+        S.reduced = false;
+        root.classList.remove('si-reduced');
+        S.lastTs = 0; S.lastRender = 0;
+        render(S.tl);
+      }
+    }
+
+    function onMql() {
+      if (!S.active) return;
+      applyReduced();
+      if (!S.reduced) { S.lastTs = 0; S.lastRender = 0; }
+    }
+    function listenMql() {
+      try {
+        S.mql = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        if (S.mql) {
+          S.onMql = onMql;
+          if (S.mql.addEventListener) S.mql.addEventListener('change', S.onMql);
+          else if (S.mql.addListener) S.mql.addListener(S.onMql);
+        }
+      } catch (e) { /* ignore */ }
+    }
+    function unlistenMql() {
+      try {
+        if (S.mql && S.onMql) {
+          if (S.mql.removeEventListener) S.mql.removeEventListener('change', S.onMql);
+          else if (S.mql.removeListener) S.mql.removeListener(S.onMql);
+        }
+      } catch (e) { /* ignore */ }
+      S.mql = null; S.onMql = null;
+    }
+
+    function start() {
+      if (S.active) return false;
+      S.active = true;
+      S.tl = 0; S.lastTs = 0; S.lastRender = 0; S.lastNoiseK = -1;
       svg.style.transform = ''; svg.style.opacity = '';
-      fit();
-      render(0);
-      setCtaOn(false);
-
-      document.addEventListener('visibilitychange', onVis);
-      global.addEventListener('blur', onBlur);
-      global.addEventListener('focus', onFocus);
-      global.addEventListener('resize', fit);
-      global.addEventListener('orientationchange', onResizeOrient);
-
-      try { root.focus({ preventScroll: true }); } catch (e) {}
-
-      startIntroAudio(S);
-      if (typeof o.onStart === 'function') { try { o.onStart(); } catch (e) {} }
-      S.raf = requestAnimationFrame(loop);
+      listenMql();
+      applyReduced();
+      if (!S.reduced) render(0);
+      S.raf = requestAnimationFrame(frame);
       return true;
     }
+    function stop() {
+      if (!S.active) return;
+      S.active = false;
+      cancelRaf();
+      unlistenMql();
+    }
 
-    /* CTA link interaction: Telegram Mini App external link when available,
-       regular new-tab anchor otherwise. Never starts gameplay or traps input. */
+    /* YouTube link: Telegram Mini App external link when available, normal
+       new-tab anchor otherwise. The panel never starts gameplay or traps input. */
     function onCtaClick(ev) {
       ev.stopPropagation();
       var url = o.link || DEFAULT_LINK;
@@ -1264,12 +1031,10 @@
         try {
           ev.preventDefault();
           tg.WebApp.openLink(url, { try_instant_view: false });
-          pause();
           return;
         } catch (e) { /* fall through to the normal link */ }
       }
-      /* normal anchor opens in a new tab; the window blur pauses the countdown */
-      pause();
+      /* normal anchor opens in a new tab */
     }
     cta.addEventListener('click', onCtaClick);
     cta.addEventListener('pointerdown', function (ev) {
@@ -1288,97 +1053,56 @@
     cta.addEventListener('focus', function () { root.classList.add('si-hot'); });
     cta.addEventListener('blur', function () { root.classList.remove('si-hot'); });
 
-    skipBtn.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      skip();
-    });
-    skipBtn.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
-
-    /* block stray pointer / touch / wheel input from reaching the game */
-    root.addEventListener('pointerdown', function (ev) {
-      if (ev.target === root || ev.target === stage || ev.target === svg || ev.target === noise) {
-        ev.stopPropagation();
-        /* A click on the dark backdrop after returning from YouTube wakes the
-           countdown instead of skipping or pressing anything. */
-        if (S.active && S.paused) resume();
-      }
-    });
-    root.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); skip(); return; }
-      if (S.active && S.paused && (ev.key === ' ' || ev.key === 'Enter')) resume();
-      ev.stopPropagation();
-    });
-    root.addEventListener('touchmove', function (ev) { ev.preventDefault(); }, { passive: false });
-    root.addEventListener('wheel', function (ev) { ev.preventDefault(); }, { passive: false });
-    root.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
-
-    return {
+    var inst = {
       start: start,
-      skip: skip,
       stop: stop,
-      finish: finish,
-      pause: pause,
-      resume: resume,
-      setDuration: function (sec) {
-        o.duration = clamp(Number(sec) || DEFAULT_DURATION, MIN_DURATION, MAX_DURATION);
-        if (!S.active) S.duration = o.duration;
-        return o.duration;
-      },
-      setLink: function (url) { applyLink(url); },
-      setAudio: function (a) {
-        if (a && typeof a === 'object') {
-          if (a.enabled !== undefined) o.audio = !!a.enabled;
-          if (a.ctx !== undefined) o.audioCtx = a.ctx;
-          if (a.dest !== undefined) o.audioDest = a.dest;
-          if (a.getMuted !== undefined) o.getMuted = a.getMuted;
-          if (a.muted !== undefined) o.muted = !!a.muted;
-        } else o.audio = !!a;
-      },
-      setReducedMotion: function (v) { o.reducedMotion = v; if (S.active) S.reduced = resolveReduced(); },
       isActive: function () { return S.active; },
-      pause: pause,
-      resume: resume,
       getState: function () {
         return {
-          active: S.active, tl: S.tl, duration: S.duration, paused: S.paused,
-          skipped: S.skipped, reduced: S.reduced, ctaOn: S.ctaOn, audio: !!S.audio,
-          link: o.link, phase: S.tl < S.duration * P_START ? 'startup' :
+          panel: true, active: S.active, tl: S.tl, duration: S.duration, loop: S.duration,
+          reduced: S.reduced, ctaOn: S.ctaOn, link: o.link,
+          phase: S.tl < S.duration * P_START ? 'startup' :
             S.tl < S.duration * P_TERM ? 'terminal' :
             S.tl < S.duration * P_ID ? 'identity' : 'hold'
         };
       },
-      element: root, svg: svg, linkEl: cta, skipEl: skipBtn, stage: stage,
+      setLoop: function (sec) {
+        o.loop = clamp(Number(sec) || 7.5, 5, 16);
+        S.duration = o.loop;
+        if (S.active) { S.tl = S.tl % S.duration; if (S.reduced) renderStill(); }
+        return o.loop;
+      },
+      setLink: function (url) { applyLink(url); },
+      setReducedMotion: function (v) {
+        o.reducedMotion = v;
+        if (S.active) applyReduced();
+        else if (S.reduced !== resolveReduced()) { if (resolveReduced()) renderStill(); else S.reduced = false; }
+      },
+      element: root, svg: svg, linkEl: cta, stage: stage,
       destroy: function () {
         stop();
         if (root.parentNode) root.parentNode.removeChild(root);
       }
     };
+    if (o.autostart) start();
+    return inst;
   }
 
-  /* ------------------------------------------------------ default singleton */
-  var singleton = null;
-  function ensure() { if (!singleton) singleton = create(); return singleton; }
-
+  /* ------------------------------------------------------ default helper */
+  var last = null;
   var api = {
     create: create,
     DEFAULT_LINK: DEFAULT_LINK,
-    MIN_DURATION: MIN_DURATION,
-    MAX_DURATION: MAX_DURATION,
-    start: function (opts) {
-      var inst = singleton || (singleton = create(opts && typeof opts === 'object' ? opts : {}));
-      return inst.start(opts && typeof opts === 'object' ? opts : undefined);
+    mount: function (mount, opts) {
+      var o = {};
+      for (var k in (opts || {})) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
+      o.mount = mount;
+      last = create(o);
+      return last;
     },
-    skip: function () { if (singleton) singleton.skip(); },
-    stop: function () { if (singleton) singleton.stop(); },
-    finish: function () { if (singleton) singleton.finish(); },
-    setDuration: function (s) { return ensure().setDuration(s); },
-    setLink: function (u) { ensure().setLink(u); },
-    setAudio: function (a) { ensure().setAudio(a); },
-    setReducedMotion: function (v) { ensure().setReducedMotion(v); },
-    isActive: function () { return !!(singleton && singleton.isActive()); },
-    getState: function () { return singleton ? singleton.getState() : { active: false, tl: 0, duration: DEFAULT_DURATION }; },
-    get instance() { return singleton; }
+    destroy: function () { if (last) { last.destroy(); last = null; } },
+    get instance() { return last; },
+    getState: function () { return last ? last.getState() : { panel: true, active: false, tl: 0, loop: 0, reduced: false, ctaOn: false, link: DEFAULT_LINK }; }
   };
 
   global.Z3R0StudioIntro = api;

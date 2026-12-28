@@ -55,8 +55,9 @@ Suitable poses were located by rendering contact sheets of all 148 animations.
 | --- | --- | --- | --- |
 | Idle / menu | `Idle1_1` | 0–12 | 13-frame idle loop |
 | Menu greeting | `Greet` | 0–10 | waving hello |
-| **Flying** | `Wave` (8, 10, 12, 14, 16, 18, 20, 22) + `Explain` (0–7) | 8 + 8 | *Constructed*: no native flying animation exists. Raised-arm Wave frames read as a "wing beat" when the sprite is tilted by velocity; `Explain` (arms spread, talking) serves as the soaring/glide pose and speaking gesture. |
-| **Swinging** | `MoveDown` | 4–7 | Bonzi hanging from his vine; shown on game over when you set a new best |
+| **Cable swinging** | `Wave` (8, 10, 12, 14, 16, 18, 20, 22) | 8 | *Constructed*: no native cable-swing animation exists. The raised-arm Wave frames read as Bonzi gripping an overhead cable when the sprite is tilted by the pendulum angle. |
+| **Free flight / glide** | `Explain` (0–7) | 8 | Arms spread, also used as the speaking gesture. `MoveDown` (4–7) is used as the falling pose after a missed grab. |
+| **Celebrating on the vine** | `MoveDown` | 4–7 | Bonzi hanging from his vine; shown on game over when you set a new best |
 | **Falling** | `Sad` | 0–7 | tumbling to the ground after a crash |
 | **Celebrating** | `Pleased` | 0,4,…,40,43 | celebration burst |
 | **Laughing** | `Giggle` | 0,2,…,20 | game-over reaction |
@@ -151,9 +152,12 @@ phonetically for the engine; the on-screen subtitles show the written text.
 - **Music:** "Bonzi's Skyward Toolbar Blues" — an original 8-bar chiptune loop
   (C major, 140 BPM) written for this game and synthesized live with Web Audio
   (square lead, triangle bass, pulse arpeggio, noise drums). No samples.
-- **Sound effects:** flap, point, banana, golden banana, crash, thud, high
-  score, milestone, click, error ding and start arpeggio — all synthesized with
-  Web Audio oscillators and filtered noise.
+- **Sound effects:** cable grab, cable release, point, banana, golden banana,
+  crash, thud, high score, milestone, click, error ding and start arpeggio — all
+  synthesized with Web Audio oscillators and filtered noise.
+- **Cables, plugs and anchors:** telephone (RJ11), Ethernet (RJ45) and USB-A
+  cables, plugs, wall plates, rails and the next-cable preview ring are drawn
+  procedurally with Canvas 2D (`drawCableLine`, `drawPlug`, `drawAnchor`).
 - **Error dialogs, IE windows, download boxes, antivirus alerts, Bonzi toolbar,
   taskbar, icons, buttons, clouds, hills, sky, paper notes and logo:** drawn
   procedurally with Canvas 2D (no third-party images or fonts).
@@ -166,17 +170,16 @@ phonetically for the engine; the on-screen subtitles show the written text.
   code; level 1 adds a 4×4 dither pattern, level 3 a tile of small pop-up ad
   banners and a giant faded IE "e", level 4 a tile of falling green code text,
   level 5 drifting monochrome kernel lines. No external images are used.
-- **Studio introduction artwork:** the Z3R0 D4Y Films ident is an original
-  inline-SVG reconstruction in `studio-intro/studio-intro.js` (inlined into
-  `index.html`). The monitor, keyboard, dot-matrix skull, DOS prompt, pixel
+- **Studio promo panel artwork:** the Z3R0 D4Y Films animated panel is an
+  original inline-SVG reconstruction in `studio-intro/studio-intro.js` (inlined
+  into `index.html`). The monitor, keyboard, dot-matrix skull, DOS prompt, pixel
   wordmark, distressed banner, category lines, YouTube icon and button are all
   SVG paths/shapes/text built in code, with a 5×7 bitmap font defined in the
   component. The supplied reference picture is only a design target: no raster
   copy, Base64 image or `<image>` element of it is used. Scanlines, static,
-  analog streaks, RGB separation, the noise tile and every intro sound
-  (power-on, startup beeps, typing ticks, glitch burst, bass impact, button
-  chime, static bed) are generated procedurally at runtime with SVG, CSS and
-  Web Audio.
+  analog streaks, RGB separation and the noise tile are generated procedurally
+  at runtime with SVG and CSS. The panel is silent and loops permanently; it has
+  no audio graph.
 - **Fonts:** system fonts only (Tahoma / Microsoft Sans Serif / Segoe UI /
   Verdana / Arial Black / Lucida Console stacks). No web fonts are loaded.
 

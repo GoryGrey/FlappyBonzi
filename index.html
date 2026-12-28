@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1657cc">
 <title>FlappyBonzi - The world's most annoying desktop assistant is airborne!</title>
-<meta name="description" content="FlappyBonzi: the lost 2004 browser classic. Help BonziBuddy dodge error dialogs, collect bananas and beat your high score. 100% more gameplay. 100% less spyware.">
+<meta name="description" content="FlappyBonzi: the lost 2004 browser classic. Help BonziBuddy swing from overhead cables, dodge error dialogs, collect bananas and beat your high score. 100% more gameplay. 100% less spyware.">
 <meta property="og:title" content="FlappyBonzi">
 <meta property="og:description" content="The world's most annoying desktop assistant is airborne! 100% more gameplay. 100% less spyware.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231657cc'/%3E%3Cpath d='M9 18c2-6 8-9 14-8-1 6-5 10-11 10-2 0-3-1-3-2z' fill='%23ffe23a' stroke='%232a1a00' stroke-width='1.6'/%3E%3C/svg%3E">
@@ -25,25 +25,22 @@
     background:
       radial-gradient(circle at 50% 35%, #1c6fbe 0%, #0b4a90 55%, #062b5c 100%);
   }
+  /* Game canvas + permanent Z3R0 D4Y Films promo panel. Sizes are assigned by
+     fit() so the layout is fixed before first paint and never shifts. */
+  #shell {
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: row; flex-wrap: nowrap;
+  }
   #game {
-    display: block; background: #1657cc;
+    display: block; background: #1657cc; flex: none;
     image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated;
     touch-action: none; outline: none;
     box-shadow: 0 0 0 2px #061b3a, 0 10px 40px rgba(0, 0, 0, 0.55);
   }
-  #studio-link {
-    position: fixed; left: 0; top: 0; z-index: 5; display: none;
-    transform: translate(-50%, -50%);
-    font: bold 11px Tahoma, "Microsoft Sans Serif", Verdana, sans-serif;
-    color: #eaf6ff; text-decoration: none; white-space: nowrap;
-    padding: 4px 10px; border-radius: 10px;
-    background: rgba(8, 20, 58, 0.62); border: 1px solid rgba(201, 233, 255, 0.35);
-    text-shadow: 1px 1px 0 #0a1a40; cursor: pointer;
-    touch-action: manipulation;
-  }
-  #studio-link:hover, #studio-link:focus-visible {
-    color: #fff7b0; border-color: #fff7b0; outline: none;
-    background: rgba(8, 20, 58, 0.85);
+  #studio-panel {
+    flex: none; position: relative; overflow: hidden; background: #000;
+    border-radius: 10px;
+    box-shadow: 0 0 0 2px #061b3a, 0 8px 26px rgba(0, 0, 0, 0.5);
   }
   noscript {
     position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
@@ -52,7 +49,10 @@
 </style>
 </head>
 <body>
-<canvas id="game" width="400" height="640" aria-label="FlappyBonzi game" tabindex="0"></canvas>
+<div id="shell">
+  <canvas id="game" width="400" height="640" aria-label="FlappyBonzi game" tabindex="0"></canvas>
+  <div id="studio-panel" aria-label="Z3R0 D4Y Films promotional panel"></div>
+</div>
 <noscript>FlappyBonzi needs JavaScript. Please enable it and refresh.</noscript>
 <script>
 window.SPR={"aw":512,"ah":4025,"a":[[0,0,162,160],[162,0,162,160],[324,0,162,160],[0,161,162,160],[162,161,162,160],[324,161,162,160],[0,322,162,160],[162,322,162,160],[324,322,162,160],[0,483,162,160],[162,483,162,160],[324,483,162,160],[0,644,162,160],[162,644,162,160],[324,644,162,160],[0,805,162,160],[162,805,162,160],[324,805,162,160],[0,966,162,160],[162,966,162,160],[324,966,162,160],[0,1127,162,160],[162,1127,162,160],[324,1127,162,160],[0,1288,162,160],[162,1288,162,160],[324,1288,162,160],[0,1449,162,160],[162,1449,162,160],[324,1449,162,160],[0,1610,162,160],[162,1610,162,160],[324,1610,162,160],[0,1771,162,160],[162,1771,162,160],[324,1771,162,160],[0,1932,162,160],[162,1932,162,160],[324,1932,162,160],[0,2093,162,160],[162,2093,162,160],[324,2093,162,160],[0,2254,162,160],[162,2254,162,160],[324,2254,162,160],[0,2415,162,160],[162,2415,162,160],[324,2415,162,160],[0,2576,162,160],[162,2576,162,160],[324,2576,162,160],[0,2737,162,160],[162,2737,162,160],[324,2737,162,160],[0,2898,162,160],[162,2898,162,160],[324,2898,162,160],[0,3059,162,160],[162,3059,162,160],[324,3059,162,160],[0,3220,162,160],[162,3220,162,160],[324,3220,162,160],[0,3381,162,160],[162,3381,162,160],[324,3381,162,160],[0,3542,162,160],[162,3542,162,160],[324,3542,96,92],[0,3703,96,92],[96,3703,96,92],[192,3703,96,92],[288,3703,162,160],[0,3864,162,160],[162,3864,162,160],[324,3864,162,160],[486,3864,21,24]],"an":{"greet":{"f":[0,1,2,3,4,5,6,7,8,9,10],"d":[100,100,100,100,100,100,100,100,100,200,0]},"idle":{"f":[0,11,12,13,14,15,16,15,14,13,12,11,0],"d":[100,100,100,100,100,100,1100,100,100,100,100,100,1300]},"flap":{"f":[17,18,18,17,17,18,18,17],"d":[100,100,100,100,100,100,100,100]},"glide":{"f":[0,19,20,21,22,23,24,10],"d":[100,100,100,100,100,100,100,0]},"fall":{"f":[0,25,26,27,28,29,30,10],"d":[100,100,100,100,100,100,100,0]},"shock":{"f":[31,32,33,34,35,36,37,37],"d":[100,100,100,100,100,100,100,100]},"celebrate":{"f":[0,38,39,39,39,39,38,0,40,40,41,10],"d":[100,100,100,100,100,100,100,100,100,100,100,0]},"laugh":{"f":[0,42,43,44,44,43,45,45,43,44,46],"d":[100,100,100,100,100,100,100,100,100,200,100]},"angry":{"f":[0,47,48,48,49,50,51,52],"d":[100,80,80,80,100,100,100,100]},"defeat":{"f":[0,53,54,55,56,55,56,55,57],"d":[100,100,100,100,100,100,100,100,100]},"shades":{"f":[58,59,60,61,62,63],"d":[100,100,100,100,100,100]},"swing":{"f":[64,65,66,67],"d":[100,100,100,100]},"clippy":{"f":[68,69,70,71,70,69,68],"d":[100,100,100,100,100,100,100]},"flapshades":{"f":[72,73,73,72,72,73],"d":[100,100,100,100,100,100]},"flapgold":{"f":[74,75,75,74,74,75],"d":[100,100,100,100,100,100]},"banana":{"f":[76],"d":[100]}},"bc":[82.5,95,162,160],"cc":[48,46,96,92]};
@@ -300,14 +300,19 @@ function grantAch(name) {
    Mutable game state
    -------------------------------------------------------------------------- */
 const G = {
-  state: 'menu',          // menu | intro | play | paused | dying | over | blame | bsod | card
+  state: 'menu',          // menu | play | paused | dying | over | blame | bsod | card
   prevState: null,
   t: 0,                   // global seconds (for background animation)
   runT: 0,                // seconds in current run
   scroll: 0,              // background/ground scroll distance
   speed: 220,             // px/s obstacle speed
   score: 0, bananas: 0, nextMilestone: 0,
-  player: { x: 110, y: 300, vy: 0, rot: 0, anim: 'glide', fi: 0, ft: 0, flaps: 0 },
+  player: {
+    x: 110, y: 300, vy: 0, rot: 0, anim: 'glide', fi: 0, ft: 0,
+    hx: 110, hy: 250, wvx: 0, wvy: 0, attached: false, anchor: null,
+    th: 0, om: 0, len: 0, grabs: 0, releases: 0, grabCool: 0,
+  },
+  anchors: [], anchorSeq: 0, preview: null, releaseFx: [], releaseLog: [],
   pipes: [], fruits: [], parts: [], floats: [],
   nextPipeX: 0, nextPipeGap: 0, gapH: 204, pipeSeq: 0,
   hot: [], hover: null, pressed: null,
@@ -449,8 +454,7 @@ function audioUnlock(hold) {
   if (!AU.ctx) initAudio();
   if (!AU.ctx) return;
   if (AU.ctx.state === 'suspended') { AU.ctx.resume().catch(() => {}); }
-  /* hold: resume the context (for the studio intro) without starting the
-     game soundtrack yet. */
+  /* hold: resume the context without starting the soundtrack yet. */
   if (hold) return;
   if (!AU.unlocked) {
     AU.unlocked = true;
@@ -574,7 +578,8 @@ function sfxNoise(dur, vol, type, freq, delay) {
 }
 
 const SFX = {
-  flap() { sfxNoise(0.07, 0.25, 'bandpass', 900); sfxTone('square', 560, 260, 0.09, 0.16); },
+  grab() { sfxNoise(0.06, 0.28, 'bandpass', 1500); sfxTone('triangle', 520, 880, 0.08, 0.18); },
+  release() { sfxNoise(0.09, 0.3, 'highpass', 1100); sfxTone('sine', 760, 300, 0.13, 0.16); },
   point() { sfxTone('triangle', 880, 880, 0.06, 0.28); sfxTone('triangle', 1320, 1320, 0.11, 0.28, 0.06); },
   banana() { sfxTone('triangle', 990, 990, 0.07, 0.3); sfxTone('square', 1480, 1480, 0.1, 0.12, 0.05); },
   golden() { [660, 880, 1100, 1320, 1760].forEach((f, i) => sfxTone('square', f, f, 0.1, 0.13, i * 0.055)); },
@@ -1600,13 +1605,225 @@ function drawPaper(c, x, y, w, h, rot, fill) {
 }
 
 /* ============================================================================
+   Cable-swing art: overhead anchors, thick high-contrast cables and
+   recognizable telephone (RJ11), Ethernet (RJ45) and USB-A connectors.
+   ========================================================================== */
+const CABLE_STYLE = {
+  phone:    { body: '#f2e4c0', edge: '#7a6436', hi: '#fffbe8', dark: '#1a1206', accent: '#ffb21a', boot: '#d9c89c' },
+  ethernet: { body: '#2f7bf2', edge: '#0a2a6e', hi: '#b9d8ff', dark: '#04102a', accent: '#ffe23a', boot: '#1b4fb0' },
+  usb:      { body: '#2b2b3c', edge: '#0b0b14', hi: '#e4e9f5', dark: '#03030a', accent: '#d7deee', boot: '#3c3c52' },
+};
+const CABLE_NAMES = { phone: 'TELEPHONE', ethernet: 'ETHERNET', usb: 'USB' };
+function cableColors(kind) { const st = CABLE_STYLE[kind] || CABLE_STYLE.ethernet; return [st.body, st.hi, st.accent]; }
+
+/* Thick outlined cable from (x0,y0) to (x1,y1) with bend/sag, shading, a specular
+   highlight and connector-appropriate texture (coiled phone cord, twisted-pair
+   Ethernet marks, ribbed USB stripe). */
+function drawCableLine(c, x0, y0, x1, y1, kind, o) {
+  o = o || {};
+  const st = CABLE_STYLE[kind] || CABLE_STYLE.ethernet;
+  const dx = x1 - x0, dy = y1 - y0, len = Math.max(1, Math.hypot(dx, dy));
+  const ux = dx / len, uy = dy / len, nx = -uy, ny = ux;
+  const taut = !!o.taut;
+  const base = o.width || 8.5;
+  const vib = taut ? Math.sin(G.t * 17 + (o.phase || 0)) * (0.9 + (o.tension || 0) * 1.1) : 0;
+  const bend = vib + (o.sag || 0);
+  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  const cx = mx + nx * bend, cy = my + ny * bend;
+  const alpha = o.alpha === undefined ? 1 : o.alpha;
+  c.save();
+  c.globalAlpha = alpha; c.lineCap = 'round'; c.lineJoin = 'round';
+  const path = (off) => {
+    const q = off || 0;
+    c.beginPath(); c.moveTo(x0 + nx * q, y0 + ny * q);
+    c.quadraticCurveTo(cx + nx * q, cy + ny * q, x1 + nx * q, y1 + ny * q);
+  };
+  /* dark high-contrast outline */
+  path(0); c.strokeStyle = st.dark; c.lineWidth = base + 6.5; c.stroke();
+  /* cable body */
+  path(0); c.strokeStyle = st.body; c.lineWidth = base; c.stroke();
+  /* shaded lower edge */
+  path(base * 0.28); c.strokeStyle = st.edge; c.lineWidth = base * 0.34; c.stroke();
+  /* specular highlight */
+  path(-base * 0.24); c.strokeStyle = st.hi; c.lineWidth = Math.max(1.6, base * 0.26); c.stroke();
+
+  if (kind === 'phone') {
+    /* coiled telephone cord loops along the whole cable */
+    c.lineWidth = 1.8; c.strokeStyle = st.edge;
+    for (let d = 15; d < len - 15; d += 11) {
+      const t = d / len, u = 1 - t;
+      const px = u * u * x0 + 2 * u * t * cx + t * t * x1;
+      const py = u * u * y0 + 2 * u * t * cy + t * t * y1;
+      let tx = 2 * u * (cx - x0) + 2 * t * (x1 - cx), ty = 2 * u * (cy - y0) + 2 * t * (y1 - cy);
+      const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+      const qx = -ty, qy = tx;
+      c.beginPath(); c.moveTo(px + tx * 4.5, py + ty * 4.5);
+      c.quadraticCurveTo(px + qx * base * 0.95, py + qy * base * 0.95, px - tx * 4.5, py - ty * 4.5); c.stroke();
+      c.strokeStyle = st.hi; c.lineWidth = 0.9;
+      c.beginPath(); c.moveTo(px + tx * 3.5 - qx * 1.6, py + ty * 3.5 - qy * 1.6);
+      c.quadraticCurveTo(px + qx * base * 0.5, py + qy * base * 0.5, px - tx * 3.5 - qx * 1.6, py - ty * 3.5 - qy * 1.6); c.stroke();
+      c.strokeStyle = st.edge; c.lineWidth = 1.8;
+    }
+  } else if (kind === 'ethernet') {
+    /* twisted-pair weave marks + moving yellow pulses */
+    c.setLineDash([5, 8]); c.lineDashOffset = taut ? -G.t * 32 : 0;
+    path(0); c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 1.6; c.stroke();
+    c.setLineDash([2, 38]); c.lineDashOffset = taut ? -G.t * 46 : -G.t * 8;
+    path(0); c.strokeStyle = st.accent; c.lineWidth = 2.6; c.stroke();
+    c.setLineDash([]);
+  } else {
+    /* ribbed USB cable: silver dashes running along the dark jacket */
+    c.setLineDash([7, 6]); c.lineDashOffset = taut ? -G.t * 28 : 0;
+    path(-base * 0.04); c.strokeStyle = st.hi; c.lineWidth = 1.9; c.stroke();
+    c.setLineDash([]);
+  }
+  c.restore();
+}
+
+/* Connector plug. Local +x points along the cable from anchor towards the hand,
+   so the pins / metal tip sit in the gripping hand. */
+function drawPlug(c, x, y, ang, kind, o) {
+  o = o || {};
+  const st = CABLE_STYLE[kind] || CABLE_STYLE.ethernet;
+  c.save();
+  c.translate(x, y); c.rotate(ang || 0);
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  const sc = o.scale || 1;
+  if (sc !== 1) c.scale(sc, sc);
+  const outline = (w, h, r) => { rrect(c, -w / 2, -h / 2, w, h, r); c.fillStyle = st.dark; c.fill(); };
+  if (kind === 'usb') {
+    /* USB-A metal head with two square holes + dark boot */
+    outline(42, 26, 5);
+    rrect(c, -20, -11, 23, 22, 4); c.fillStyle = st.boot; c.fill();
+    const g = c.createLinearGradient(0, -9, 0, 9);
+    g.addColorStop(0, '#f4f7fd'); g.addColorStop(0.45, '#b9c1d0'); g.addColorStop(1, '#7d869a');
+    rrect(c, -2, -9, 22, 18, 2); c.fillStyle = g; c.fill();
+    c.strokeStyle = '#3c4254'; c.lineWidth = 1.2; rrect(c, -2, -9, 22, 18, 2); c.stroke();
+    c.fillStyle = '#1b1f2c'; c.fillRect(6, -5.2, 5.5, 4); c.fillRect(6, 1.2, 5.5, 4);
+    c.fillStyle = '#ffd24a'; c.fillRect(13.6, -6.5, 1.8, 13);
+    rrect(c, -20, -11, 8, 22, 3); c.fillStyle = st.body; c.fill();
+    c.strokeStyle = '#0a0a12'; c.lineWidth = 1.5; rrect(c, -19, -10, 8, 20, 3); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.75)'; c.fillRect(-1.5, -7.5, 19, 1.4);
+  } else if (kind === 'phone') {
+    /* RJ11 telephone plug: cream body, latch tab, four gold contacts */
+    outline(34, 24, 4);
+    rrect(c, -15, -10, 26, 20, 3); c.fillStyle = '#f6edd8'; c.fill();
+    rrect(c, -15, -10, 26, 7, 3); c.fillStyle = 'rgba(255,255,255,0.7)'; c.fill();
+    rrect(c, -5, -12.5, 15, 5, 2); c.fillStyle = '#e8dcbd'; c.fill();
+    rrect(c, -15, 5, 26, 5, 2); c.fillStyle = '#d6c59c'; c.fill();
+    for (let i = 0; i < 4; i++) {
+      c.fillStyle = '#f2b705'; c.fillRect(9, -7 + i * 3.7, 5.5, 2.2);
+      c.fillStyle = '#8a5d00'; c.fillRect(14.5, -7 + i * 3.7, 1.2, 2.2);
+    }
+    rrect(c, -19, -8, 6, 16, 2); c.fillStyle = st.boot; c.fill();
+    c.strokeStyle = '#3a2c12'; c.lineWidth = 1.3; rrect(c, -15, -10, 26, 20, 3); c.stroke();
+    c.strokeStyle = 'rgba(60,45,15,0.5)'; c.lineWidth = 1; rrect(c, 8, -9, 9, 18, 2); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.7)'; c.fillRect(-13, -8.5, 20, 1.4);
+  } else {
+    /* RJ45 Ethernet plug: clear crystal body, eight gold pins, clip, blue boot */
+    outline(38, 26, 4);
+    rrect(c, -16, -11, 30, 22, 3); c.fillStyle = 'rgba(226,238,255,0.95)'; c.fill();
+    rrect(c, -16, -11, 30, 8, 3); c.fillStyle = 'rgba(255,255,255,0.75)'; c.fill();
+    rrect(c, -5, -5, 8, 18, 2); c.fillStyle = 'rgba(150,190,250,0.45)'; c.fill();
+    rrect(c, -5, -14.5, 15, 4, 2); c.fillStyle = '#cfe0ff'; c.fill();
+    for (let i = 0; i < 8; i++) {
+      c.fillStyle = '#ffcf2e'; c.fillRect(9, -9 + i * 2.35, 6, 1.5);
+      c.fillStyle = '#8a5d00'; c.fillRect(15, -9 + i * 2.35, 1.1, 1.5);
+    }
+    rrect(c, -21, -10, 8, 20, 3); c.fillStyle = st.boot; c.fill();
+    c.strokeStyle = '#0a1f4a'; c.lineWidth = 1.5; rrect(c, -16, -11, 30, 22, 3); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.85)'; c.fillRect(-13, -9.5, 24, 1.5);
+  }
+  if (o.held) {
+    c.strokeStyle = 'rgba(255,246,170,0.95)'; c.lineWidth = 2.2;
+    c.beginPath(); c.arc(0, 0, 16, -2.5, -0.6); c.stroke();
+  }
+  c.restore();
+}
+
+/* Overhead connector anchor bolted to the top of the play field. */
+function drawAnchor(c, a, o) {
+  o = o || {};
+  const kind = a.kind, st = CABLE_STYLE[kind] || CABLE_STYLE.ethernet;
+  const y = Math.round(a.y);
+  c.save();
+  c.translate(Math.round(a.x), y);
+  c.scale(1.12, 1.12);
+  c.lineJoin = 'round';
+  /* rail to the top edge */
+  c.fillStyle = '#0c1018'; c.fillRect(-3.5, -y - 2, 7, y + 4);
+  c.fillStyle = 'rgba(255,255,255,0.24)'; c.fillRect(-1.5, -y - 2, 1.6, y + 2);
+  /* bracket */
+  rrect(c, -24, -13, 48, 24, 5); c.fillStyle = '#141822'; c.fill();
+  rrect(c, -22, -11, 44, 20, 4); c.fillStyle = o.preview ? '#4a4020' : '#2c3140'; c.fill();
+  c.fillStyle = '#7d859c'; c.fillRect(-19, -14, 6, 4); c.fillRect(13, -14, 6, 4);
+  /* face plate */
+  let plate = '#e9dcc0', pstroke = '#2a1d08', inner = '#c9b88f';
+  if (kind === 'ethernet') { plate = '#eef3fb'; pstroke = '#0a1f4a'; inner = '#2f7bf2'; }
+  else if (kind === 'usb') { plate = '#22232f'; pstroke = '#04040a'; inner = '#d7deee'; }
+  rrect(c, -16, -2, 32, 20, 4); c.fillStyle = pstroke; c.fill();
+  rrect(c, -14, 0, 28, 16, 3); c.fillStyle = plate; c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillRect(-12, 2, 24, 1.6);
+  if (kind === 'phone') {
+    c.fillStyle = '#3a2c16'; c.fillRect(-8, 5, 16, 8);
+    for (let i = 0; i < 4; i++) { c.fillStyle = '#f2b705'; c.fillRect(-6 + i * 3.4, 8.5, 2, 3.5); }
+    c.fillStyle = '#e8dcbd'; c.fillRect(-3, 3.5, 6, 2.5);
+  } else if (kind === 'ethernet') {
+    c.fillStyle = '#0c2a66'; c.fillRect(-9, 5, 18, 9);
+    c.fillStyle = '#cfe0ff'; c.fillRect(-7, 6, 14, 2);
+    for (let i = 0; i < 8; i++) { c.fillStyle = '#ffcf2e'; c.fillRect(-7 + i * 1.85, 10, 1.2, 3); }
+    c.fillStyle = inner; c.fillRect(-11, 1.5, 22, 2.4);
+  } else {
+    c.strokeStyle = inner; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-9, 9); c.lineTo(9, 9); c.stroke();
+    c.fillStyle = inner; c.beginPath(); c.arc(9, 9, 2.2, 0, TAU); c.fill();
+    c.beginPath(); c.moveTo(-9, 9); c.lineTo(-4, 5); c.lineTo(-4, 3); c.stroke();
+    c.beginPath(); c.arc(-4, 3, 2, 0, TAU); c.fill();
+    c.beginPath(); c.moveTo(1, 9); c.lineTo(4, 13); c.lineTo(4, 15); c.stroke();
+    c.fillRect(2.5, 13.5, 3, 3);
+    c.fillStyle = '#ffd24a'; c.fillRect(-13, 4, 2, 8);
+  }
+  if (o.preview) { c.strokeStyle = 'rgba(255,233,74,0.9)'; c.lineWidth = 2; rrect(c, -18, -15, 36, 34, 6); c.stroke(); }
+  /* cable collar */
+  c.fillStyle = st.dark; c.fillRect(-6, 14, 12, 9);
+  c.fillStyle = st.body; c.fillRect(-4, 14, 8, 8);
+  c.restore();
+}
+
+/* ============================================================================
    Gameplay: physics, obstacles, bananas, easter eggs, screens
    ========================================================================== */
 const PSCALE = 0.98, PRX = 21, PRY = 24;
-const GRAV = 1780, FLAP_V = -505, MAX_FALL = 850;
 
-/* Each era ramps from its own starting speed/gap to its ending values over the
-   span of that era. Thresholds are continuous, so nothing jumps unfairly. */
+/* ----------------------------------------------------------------------------
+   Cable-swing physics
+   Bonzi hangs from a taut cable that runs from an overhead connector anchor to
+   his gripping hand. While attached he is a real pendulum: theta'' = -(g/L)sin
+   theta - damping + pump, around the anchor, which scrolls with the world.
+   Releasing keeps the hand's tangential world velocity, so the swing momentum
+   carries him to the next cable. Nothing is ever attached to an invisible
+   anchor: a grab only succeeds at a dangling plug that is drawn on screen.
+   -------------------------------------------------------------------------- */
+const SW = {
+  G: 900, MAX_FALL: 950,
+  HAND: 54,                 /* gripping hand offset above the body centre */
+  RX: 88, RY: 44,           /* elliptical grab reach around a dangling plug */
+  GRAB: 0.88,               /* fraction of the reach needed for a grab */
+  AMP: 36 * Math.PI / 180,  /* swing amplitude Bonzi pumps up while attached */
+  PUMP: 10.0, DAMP: 0.12,   /* pumping torque / air damping */
+  CYCLE: 0.66,              /* anchor spacing = cruise speed * CYCLE */
+  PATH_OFF: -46,            /* plug centre relative to the upcoming gap centre */
+  COOL: 0.12,               /* seconds after release before the next grab */
+};
+/* Connector kinds present in each era (telephone RJ11, Ethernet RJ45, USB-A). */
+const CABLE_TABLE = [
+  [['phone', 5], ['ethernet', 3]],
+  [['ethernet', 5], ['phone', 3]],
+  [['ethernet', 4], ['usb', 4], ['phone', 2]],
+  [['usb', 5], ['ethernet', 3]],
+  [['usb', 4], ['ethernet', 4], ['phone', 2]],
+];
+
 function difficulty() {
   const li = levelFor(G.score), L = LEVELS[li];
   const span = li < LEVELS.length - 1 ? LEVELS[li + 1].at - L.at : 30;
@@ -1619,23 +1836,216 @@ function difficulty() {
 }
 function playerHomeX() { return clamp(W * 0.3, 86, 172); }
 
+/* Body centre from the gripping hand and the body tilt. */
+function syncBody(p) {
+  p.x = p.hx - SW.HAND * Math.sin(p.rot);
+  p.y = p.hy + SW.HAND * Math.cos(p.rot);
+  p.vy = p.wvy;
+}
+
+/* Gap centre the scrolling world follows at screen x (interpolated across the
+   error-dialog columns, so dangling plugs lead Bonzi through the gaps). */
+function pathGapY(x) {
+  const ps = G.pipes;
+  if (!ps || !ps.length) return H * 0.44;
+  if (x <= ps[0].x) return ps[0].gapY;
+  for (let i = 0; i < ps.length - 1; i++) {
+    if (x >= ps[i].x && x <= ps[i + 1].x) {
+      const f = (x - ps[i].x) / (ps[i + 1].x - ps[i].x);
+      const sm = f * f * (3 - 2 * f);
+      return lerp(ps[i].gapY, ps[i + 1].gapY, sm);
+    }
+  }
+  return ps[ps.length - 1].gapY;
+}
+function nextGapFor() { return Math.max(70, G.speed * SW.CYCLE * (0.9 + Math.random() * 0.2)); }
+function cableKindFor(li) {
+  const table = CABLE_TABLE[clamp(li | 0, 0, CABLE_TABLE.length - 1)];
+  let total = 0;
+  for (const t of table) total += t[1];
+  let r = Math.random() * total, kind = table[0][0];
+  for (const t of table) { r -= t[1]; if (r <= 0) { kind = t[0]; break; } }
+  return kind;
+}
+
+/* Spawn an overhead anchor with a dangling cable. The plug hangs at the exact
+   physics/grab point (x, y + len). */
+function spawnAnchor(x) {
+  const li = levelFor(G.score);
+  const y = 26 + Math.random() * 14;
+  const target = pathGapY(x) + SW.PATH_OFF + (Math.random() * 2 - 1) * 6;
+  const len = clamp(target - y, 110, 480);
+  const a = {
+    id: G.anchorSeq++, x, y, len, kind: cableKindFor(li), era: li,
+    state: 'idle', used: false, seed: Math.random() * TAU, relT: 0, relDur: 0.36,
+    nextGap: nextGapFor(),
+  };
+  G.anchors.push(a);
+  return a;
+}
+
+/* Nearest unused dangling plug inside the grab ellipse. */
+function grabCandidate(hx, hy, frac) {
+  let best = null, bd = 1e9;
+  const f = frac || SW.GRAB;
+  for (const a of G.anchors) {
+    if (a.used || a.state !== 'idle') continue;
+    /* only a plug that is fully on screen can be grabbed: no invisible anchors */
+    if (a.x < 14 || a.x > W - 30) continue;
+    const py = a.y + a.len;
+    if (py < a.y + 60) continue;
+    const d = Math.hypot((hx - a.x) / SW.RX, (hy - py) / SW.RY);
+    if (d <= f && d < bd) { bd = d; best = a; }
+  }
+  return best;
+}
+
+/* Ballistic prediction of where the hand would grab anchor B if released now
+   (or if already free). Used for the "next reachable cable" preview. */
+function predictReach(B, handX, handY, wvx, wvy) {
+  const h = 1 / 60, sp = G.speed;
+  let x = handX + G.scroll, y = handY, vx = wvx, vy = wvy;
+  const twx = B.x + G.scroll, twy = B.y + B.len;
+  for (let t = 0; t <= 1.05; t += h) {
+    if (t > 0.04 && Math.hypot((x - twx) / SW.RX, (y - twy) / SW.RY) <= SW.GRAB) {
+      return { ok: true, gx: x - (G.scroll + sp * t), gy: y, t };
+    }
+    vy = Math.min(SW.MAX_FALL, vy + SW.G * h);
+    x += vx * h; y += vy * h;
+    if (y > GY + 100 || y < -80) break;
+  }
+  return { ok: false, gx: 0, gy: 0, t: 0 };
+}
+
+/* Decide which cable is the "next reachable" one and how bright to show it.
+   'ready' means: let go now and the momentum arc lands on that plug, inside
+   the comfortable play column. */
+function computePreview(p) {
+  if (G.state !== 'play') { G.preview = null; return; }
+  if (p.attached && p.anchor) {
+    let B = null;
+    for (const a of G.anchors) { if (!a.used && a.x > p.anchor.x + 20) { B = a; break; } }
+    if (!B) { G.preview = null; return; }
+    const wvx = p.len * p.om * Math.cos(p.th), wvy = -p.len * p.om * Math.sin(p.th);
+    const pg = predictReach(B, p.hx, p.hy, wvx, wvy);
+    const ready = pg.ok && B.x <= W - 34 && (pg.gx <= playerHomeX() + 50 || p.anchor.x < 45);
+    G.preview = { anchor: B, state: ready ? 'ready' : 'preview', gx: pg.gx, gy: pg.gy };
+  } else {
+    const cand = p.grabCool <= 0 ? grabCandidate(p.hx, p.hy, SW.GRAB) : null;
+    if (cand) { G.preview = { anchor: cand, state: 'grab', gx: p.hx, gy: p.hy }; return; }
+    let B = null;
+    for (const a of G.anchors) { if (!a.used && a.x > p.hx - 24) { B = a; break; } }
+    G.preview = B ? { anchor: B, state: 'preview', gx: 0, gy: 0 } : null;
+  }
+}
+
+function swingInfo() {
+  const p = G.player, a = p.anchor, pv = G.preview;
+  return {
+    state: G.state, attached: !!p.attached,
+    anchorId: a ? a.id : null, cableKind: a ? a.kind : null,
+    hand: { x: +p.hx.toFixed(1), y: +p.hy.toFixed(1) },
+    body: { x: +p.x.toFixed(1), y: +p.y.toFixed(1) },
+    angle: +(p.th * 57.2958).toFixed(2), omega: +p.om.toFixed(3), len: +p.len.toFixed(1),
+    wvx: +p.wvx.toFixed(1), wvy: +p.wvy.toFixed(1),
+    grabs: p.grabs, releases: p.releases,
+    preview: pv ? { state: pv.state, anchorId: pv.anchor ? pv.anchor.id : null, gx: +(pv.gx || 0).toFixed(1) } : null,
+  };
+}
+
+/* Attach the gripping hand to the dangling plug with real momentum capture. */
+function grabAnchor(a) {
+  const p = G.player;
+  if (p.attached || !a || a.used) return;
+  const dx = p.hx - a.x, dy = p.hy - a.y;
+  if (dy <= 4) return; /* an anchor is never grabbed from above */
+  a.used = true; a.state = 'held';
+  const L = Math.hypot(dx, dy);
+  p.attached = true; p.anchor = a;
+  p.len = clamp(L, 70, 640);
+  p.th = Math.atan2(dx, dy);
+  const vt = p.wvx * Math.cos(p.th) - p.wvy * Math.sin(p.th);
+  p.om = clamp(vt / p.len, -3.4, 3.4);
+  /* energy management on grab: keep the captured momentum, but top a weak
+     capture up to a usable swing and cap a wild one so it is never absurd */
+  const gL = SW.G / p.len, Et = gL * (1 - Math.cos(SW.AMP));
+  const pot = gL * (1 - Math.cos(p.th));
+  const E = 0.5 * p.om * p.om + pot;
+  if (E > Et * 1.8) {
+    p.om = (p.om >= 0 ? 1 : -1) * Math.sqrt(Math.max(0, Et * 1.8 - pot) * 2);
+  } else if (E < Et * 0.82) {
+    const dir = (vt < -30) ? -1 : 1;
+    p.om = dir * Math.sqrt(Math.max(0, Et * 0.82 - pot) * 2);
+  }
+  p.grabs++; p.grabCool = 0;
+  p.anim = 'flap'; p.fi = 0; p.ft = 0;
+  const hx = a.x + p.len * Math.sin(p.th), hy = a.y + p.len * Math.cos(p.th);
+  burst(hx, hy, 5, cableColors(a.kind), 110);
+  sfx('grab');
+}
+
+/* Let go: detach the hand and keep the pendulum's tangential momentum. */
+function releaseAnchor() {
+  const p = G.player, a = p.anchor;
+  if (!p.attached || !a) return;
+  a.used = true; a.state = 'released'; a.relT = 0;
+  p.attached = false; p.anchor = null; p.releases++;
+  p.wvx = p.len * p.om * Math.cos(p.th);
+  p.wvy = -p.len * p.om * Math.sin(p.th);
+  p.vy = p.wvy;
+  /* record the release so tests (and slow-motion debugging) can verify that the
+     tangential pendulum momentum is handed to the free flight unchanged */
+  G.releaseLog.push({ t: +G.runT.toFixed(3), id: a.id, kind: a.kind, wvx: +p.wvx.toFixed(2), wvy: +p.wvy.toFixed(2), om: +p.om.toFixed(3), th: +p.th.toFixed(4), len: +p.len.toFixed(1), hand: { x: +p.hx.toFixed(1), y: +p.hy.toFixed(1) } });
+  if (G.releaseLog.length > 24) G.releaseLog.shift();
+  p.grabCool = SW.COOL;
+  p.anim = p.wvy < 80 ? 'glide' : 'fall'; p.fi = 0; p.ft = 0;
+  G.releaseFx.push({ wx: p.hx + G.scroll, y: p.hy, t: 0, dur: 0.4, kind: a.kind });
+  burst(p.hx, p.hy, 8, cableColors(a.kind), 170);
+  sfx('release');
+  G.preview = null;
+}
+
+/* One tap: release a held cable, or grab a reachable plug while free. */
+function swingTap() {
+  const p = G.player;
+  if (G.state !== 'play') return;
+  if (p.attached) { releaseAnchor(); return; }
+  const c = grabCandidate(p.hx, p.hy, 1.0);
+  if (c) grabAnchor(c);
+  else sfx('click');
+}
+
 /* ----------------------------------------------------------------------------
    Run setup
    -------------------------------------------------------------------------- */
 function resetRun() {
   const p = G.player;
   G.score = 0; G.bananas = 0; G.runT = 0; G.pipes = []; G.fruits = []; G.parts = []; G.floats = [];
+  G.releaseLog = [];
   G.pipeSeq = 0; G.lastType = ''; G.sameType = 0; G.gapY = H * 0.43;
   G.nextMilestone = 0; G.overT = 0; G.reason = ''; G.groundHit = false; G.newBest = false;
-  G.deathT = 0; G.flash = 0; G.hintT = 2.4; G.overData = ALT_OVER[0];
+  G.deathT = 0; G.flash = 0; G.hintT = 3.0; G.overData = ALT_OVER[0];
   G.level = 0; G.levelFx = null; G.cleanStreak = 0;
   G.lastNear = -99; G.lastBananaLine = -99; G.lastStreakLine = -99; G.lastChatter = -99;
   G.eggs = { shades: 0, gold: 0, bigBanana: null, clippy: 0, update: 0, update2: 0, antivirus: 0, goldTrail: 0 };
   G.eggTimer = rand(9, 14); G.lastEgg = ''; G.blameIdx = 0;
   G.toasts = []; G.bubble = null; G.startedAt = G.t;
-  p.x = playerHomeX(); p.y = H * 0.42; p.vy = -320; p.rot = -0.25; p.anim = 'flap'; p.fi = 0; p.ft = 0; p.flaps = 1;
+  G.anchors = []; G.anchorSeq = 0; G.releaseFx = []; G.preview = null;
+  p.attached = false; p.anchor = null; p.th = 0; p.om = 0; p.len = 0;
+  p.grabs = 0; p.releases = 0; p.grabCool = 0; p.rot = 0.14;
   G.speed = difficulty().speed;
   spawnPipe(W + 30);
+  /* the first cable is right in front of Bonzi; the next ones are already visible */
+  spawnAnchor(playerHomeX() + 58);
+  for (;;) {
+    const la = G.anchors[G.anchors.length - 1];
+    if (la.x + la.nextGap > W + 100) break;
+    spawnAnchor(la.x + la.nextGap);
+  }
+  p.hx = playerHomeX() - 8; p.hy = 176;
+  p.wvx = G.speed + 42; p.wvy = 150;
+  p.anim = 'fall'; p.fi = 0; p.ft = 0;
+  syncBody(p);
 }
 
 function startGame() {
@@ -1811,21 +2221,80 @@ function stepPlay(dt) {
   G.speed = diff.speed;
   G.scroll += G.speed * dt;
 
-  /* player physics */
-  p.vy = Math.min(MAX_FALL, p.vy + GRAV * dt);
-  p.y += p.vy * dt;
-  if (p.y < 18) { p.y = 18; if (p.vy < 0) p.vy = 0; }
-  const target = p.vy < 0 ? -0.36 : clamp(p.vy / 760, 0, 1.08);
-  p.rot += (target - p.rot) * Math.min(1, dt * (p.vy < 0 ? 16 : 8));
+  /* anchors are part of the scrolling world */
+  for (const a of G.anchors) {
+    a.x -= G.speed * dt;
+    if (a.state === 'released') a.relT += dt;
+  }
+  for (;;) {
+    const last = G.anchors[G.anchors.length - 1];
+    if (!last || last.x + last.nextGap > W + 100) break;
+    spawnAnchor(last.x + last.nextGap);
+  }
+  for (let i = G.anchors.length - 1; i >= 0; i--) {
+    if (G.anchors[i].x < -170 && G.anchors[i] !== p.anchor) G.anchors.splice(i, 1);
+  }
+  for (let i = G.releaseFx.length - 1; i >= 0; i--) {
+    G.releaseFx[i].t += dt;
+    if (G.releaseFx[i].t >= G.releaseFx[i].dur) G.releaseFx.splice(i, 1);
+  }
+  if (p.grabCool > 0) p.grabCool = Math.max(0, p.grabCool - dt);
 
-  /* animation */
-  p.ft += dt * 1000;
-  if (p.vy < 130) {
+  computePreview(p);
+
+  /* player physics: real pendulum while attached, ballistic free flight after */
+  if (p.attached && p.anchor) {
+    const a = p.anchor;
+    const gL = SW.G / p.len;
+    const Et = gL * (1 - Math.cos(SW.AMP));
+    const E = 0.5 * p.om * p.om + gL * (1 - Math.cos(p.th));
+    let pump = 0;
+    if (E < Et) {
+      /* Bonzi pumps his legs to keep a useful swing amplitude */
+      const dir = p.om > 0.05 ? 1 : p.om < -0.05 ? -1 : (p.th >= 0 ? -1 : 1);
+      pump = dir * SW.PUMP * gL * 0.5;
+    }
+    p.om += (-gL * Math.sin(p.th) - SW.DAMP * p.om + pump) * dt;
+    p.th += p.om * dt;
+    const E2 = 0.5 * p.om * p.om + gL * (1 - Math.cos(p.th));
+    if (E2 > Et * 1.02) {
+      const room = Math.max(0, Et * 1.02 - gL * (1 - Math.cos(p.th)));
+      p.om = (p.om >= 0 ? 1 : -1) * Math.sqrt(room * 2);
+    }
+    p.hx = a.x + p.len * Math.sin(p.th);
+    p.hy = a.y + p.len * Math.cos(p.th);
+    p.wvx = p.len * p.om * Math.cos(p.th);
+    p.wvy = -p.len * p.om * Math.sin(p.th);
+    const targetRot = -p.th * 0.55;
+    p.rot += (targetRot - p.rot) * Math.min(1, dt * 14);
+    syncBody(p);
+    p.ft += dt * 1000;
     if (p.anim !== 'flap') { p.anim = 'flap'; p.fi = 0; p.ft = 0; }
-    while (p.ft >= 68) { p.ft -= 68; p.fi++; }
+    while (p.ft >= 160) { p.ft -= 160; p.fi++; }
+    /* a cable that reaches the left edge lets go while its anchor is still visible */
+    if (a.x < 14) releaseAnchor();
   } else {
-    if (p.anim !== 'glide') { p.anim = 'glide'; p.fi = 0; p.ft = 0; }
-    while (p.ft >= 130) { p.ft -= 130; p.fi++; }
+    /* free flight: world velocity keeps the momentum from the release */
+    p.wvy = Math.min(SW.MAX_FALL, p.wvy + SW.G * dt);
+    p.hx += (p.wvx - G.speed) * dt;
+    p.hy += p.wvy * dt;
+    if (p.hy < 12) { p.hy = 12; if (p.wvy < 0) p.wvy = 0; }
+    const targetRot = clamp(p.wvy / 700, -0.6, 1.0);
+    p.rot += (targetRot - p.rot) * Math.min(1, dt * 9);
+    p.vy = p.wvy;
+    syncBody(p);
+    /* reaching the next dangling plug grabs it automatically: no invisible anchors */
+    if (p.grabCool <= 0) {
+      const cand = grabCandidate(p.hx, p.hy, SW.GRAB);
+      if (cand) grabAnchor(cand);
+    }
+    if (!p.attached) {
+      p.ft += dt * 1000;
+      const want = p.wvy < 60 ? 'glide' : 'fall';
+      if (p.anim !== want) { p.anim = want; p.fi = 0; p.ft = 0; }
+      const fd = want === 'glide' ? 130 : 95;
+      while (p.ft >= fd) { p.ft -= fd; p.fi++; }
+    }
   }
 
   /* obstacles */
@@ -1861,8 +2330,9 @@ function stepPlay(dt) {
   }
   /* spawn next */
   const last = G.pipes[G.pipes.length - 1];
+  /* keep one error-dialog column queued ahead so new anchors can follow its gap */
   if (!last) spawnPipe(W + 40);
-  else if (last.x <= W - last.spacing) spawnPipe(last.x + last.spacing);
+  else if (last.x <= W + 50) spawnPipe(last.x + last.spacing);
 
   /* fruits */
   for (let i = G.fruits.length - 1; i >= 0; i--) {
@@ -1886,7 +2356,7 @@ function stepPlay(dt) {
     if (f.x < -30) G.fruits.splice(i, 1);
   }
 
-  /* collision: obstacles */
+  /* collision: obstacles (the body, not the cable, collides) */
   const px = p.x, py = p.y;
   const x0 = px - PRX, x1 = px + PRX, y0 = py - PRY, y1 = py + PRY;
   for (const pipe of G.pipes) {
@@ -1899,7 +2369,8 @@ function stepPlay(dt) {
     }
   }
   /* collision: taskbar (ground) */
-  if (y1 >= GY - 1) { p.y = GY - PRY - 1; die('ground'); return; }
+  if (y1 >= GY - 1) { p.y = GY - PRY - 1; syncHandFromBody(p); die('ground'); return; }
+  if (p.x < -46 || p.hx > W + 64) { die('edge'); return; }
 
   /* eggs timers */
   G.eggTimer -= dt;
@@ -1924,6 +2395,13 @@ function stepPlay(dt) {
   if (G.runT - G.lastChatter > 10 && Math.random() < dt * 0.16) {
     if (speak(pickLine(CHATTER), { prio: 0 })) G.lastChatter = G.runT;
   }
+  computePreview(p);
+}
+
+/* If the body is clamped (ground death) move the hand and cable anchor point too. */
+function syncHandFromBody(p) {
+  p.hx = p.x + SW.HAND * Math.sin(p.rot);
+  p.hy = p.y - SW.HAND * Math.cos(p.rot);
 }
 
 function ellipseRect(px, py, rx, ry, x0, y0, x1, y1) {
@@ -1932,28 +2410,23 @@ function ellipseRect(px, py, rx, ry, x0, y0, x1, y1) {
   return u * u + v * v < 1;
 }
 
-function flap() {
-  const p = G.player;
-  p.vy = FLAP_V; p.flaps++;
-  p.rot = Math.min(p.rot, -0.32);
-  p.anim = 'flap'; p.fi = 0; p.ft = 0;
-  sfx('flap');
-  for (let i = 0; i < 3; i++) {
-    G.parts.push({ x: p.x - 16 + rand(-4, 4), y: p.y + 14 + rand(-6, 6), vx: -G.speed * 0.6 - rand(10, 50), vy: rand(20, 80), g: 0, life: 0, max: rand(0.2, 0.4), size: randInt(2, 3), color: pick(['#ffffff', '#e6d2ff', '#c79bf5']), spin: 0, rot: 0 });
-  }
-  if (G.hintT > 0) G.hintT = Math.min(G.hintT, 0.6);
-}
-
 /* ----------------------------------------------------------------------------
    Death & game over
    -------------------------------------------------------------------------- */
 function die(reason) {
   const p = G.player;
+  if (p.attached && p.anchor) {
+    const a = p.anchor;
+    a.used = true; a.state = 'released'; a.relT = 0;
+    G.releaseFx.push({ wx: p.hx + G.scroll, y: p.hy, t: 0, dur: 0.4, kind: a.kind });
+    p.attached = false; p.anchor = null;
+  }
+  G.preview = null;
   G.reason = reason; G.state = 'dying'; G.deathT = 0; G.groundHit = reason === 'ground';
   G.flash = 0.1;
   p.anim = 'shock'; p.fi = 0; p.ft = 0;
   if (reason === 'ground') {
-    p.y = GY - PRY; p.vy = 0; p.rot = 0.2;
+    p.y = GY - PRY; syncHandFromBody(p); p.vy = 0; p.rot = 0.2;
     sfx('thud');
     burst(p.x, GY - 4, 10, ['#cfe6ff', '#9bdc63', '#ffffff'], 140);
     G.deathT = 0.25;
@@ -1972,7 +2445,7 @@ function stepDying(dt) {
   const p = G.player;
   G.flash = Math.max(0, G.flash - dt);
   if (!G.groundHit) {
-    p.vy = Math.min(MAX_FALL, p.vy + GRAV * 1.05 * dt);
+    p.vy = Math.min(SW.MAX_FALL, p.vy + SW.G * 1.05 * dt);
     p.y += p.vy * dt;
     p.rot = Math.min(1.45, p.rot + dt * 4.2);
     p.ft += dt * 1000;
@@ -2146,8 +2619,18 @@ function drawPlayerEntity(c) {
   if (G.eggs.gold > 0 && name === 'glide') name = 'flap';  // golden Bonzi always shows the gold frames
   if (name === 'fall' && G.eggs.shades > 0) name = 'flapshades';
   const flash = G.flash > 0 && Math.floor(G.t * 40) % 2 === 0;
-  /* soft shadow on the ground when close */
   drawSprite(c, name, p.fi, p.x, p.y, PSCALE, p.rot, flash ? 0.55 : 1);
+  /* the connector plug sits in his gripping hand at the end of the taut cable */
+  if (p.attached && p.anchor) {
+    const a = p.anchor;
+    const ang = Math.atan2(p.hy - a.y, p.hx - a.x);
+    drawPlug(c, p.hx, p.hy, ang, a.kind, { held: true, scale: 1.12, tension: Math.min(1.4, Math.abs(p.om) * 0.45) });
+    /* bright grip glint so the holding hand reads clearly */
+    c.save();
+    c.strokeStyle = 'rgba(255,248,180,0.9)'; c.lineWidth = 2;
+    c.beginPath(); c.arc(p.hx, p.hy, 7, Math.PI * 0.15, Math.PI * 0.85); c.stroke();
+    c.restore();
+  }
   /* shades shine */
   if (G.eggs.shades > 0 && p.anim === 'flap' && Math.floor(G.t * 5) % 3 === 0) {
     c.fillStyle = '#ffffff'; c.fillRect(Math.round(p.x - 14), Math.round(p.y - 44), 3, 3);
@@ -2235,7 +2718,8 @@ function drawHud(c) {
   if (G.state === 'play' && G.hintT > 0 && G.runT < 2.6) {
     const a = clamp(G.hintT / 0.6, 0, 1);
     c.save(); c.globalAlpha = a;
-    drawText(c, 'TAP or press SPACE to flap!', W / 2, GY - 64, { font: 'bold 15px ' + UI_FONT, fill: '#ffffff', stroke: '#16265e', sw: 5, sx: 2, sy: 2 });
+    const hint = p.attached ? 'TAP or press SPACE to let go!' : 'Grab the cable!';
+    drawText(c, hint, W / 2, GY - 64, { font: 'bold 15px ' + UI_FONT, fill: '#ffffff', stroke: '#16265e', sw: 5, sx: 2, sy: 2 });
     c.restore();
   }
   /* golden timer bar */
@@ -2359,6 +2843,91 @@ function drawLevelFx(c) {
   c.restore();
 }
 
+/* Every cable in the scene is drawn from its real overhead anchor to either
+   Bonzi's gripping hand (held, taut), a retracting released end, or the exact
+   dangling plug point used by the grab physics. The next reachable cable gets
+   a pulsing ring and label before release. */
+function drawCables(c) {
+  const p = G.player;
+  const pv = G.preview;
+  const prevA = pv ? pv.anchor : null;
+  for (const a of G.anchors) {
+    if (a.x < -70 || a.x > W + 90) continue;
+    const plugY = a.y + a.len;
+    if (a === p.anchor && p.attached) {
+      drawCableLine(c, a.x, a.y + 16, p.hx, p.hy, a.kind, { taut: true, tension: Math.min(1.6, Math.abs(p.om) * 0.5), width: 11, phase: a.seed });
+      drawAnchor(c, a, {});
+    } else if (a.state === 'released') {
+      const f = clamp(a.relT / a.relDur, 0, 1);
+      const curLen = a.len * (1 - 0.55 * (1 - Math.pow(1 - f, 3)));
+      const ex = a.x + Math.sin(a.relT * 24) * 9 * (1 - f) + Math.sin(f * Math.PI) * 22;
+      const ey = a.y + curLen;
+      if (f < 1) {
+        drawCableLine(c, a.x, a.y + 16, ex, ey, a.kind, { taut: false, sag: 14 * (1 - f), width: 9.5, alpha: 1 - f * 0.3, phase: a.seed });
+        drawAnchor(c, a, {});
+        drawPlug(c, ex, ey, Math.atan2(ey - a.y, ex - a.x), a.kind, { scale: 1.05 });
+      } else {
+        drawAnchor(c, a, {});
+      }
+    } else if (a.used) {
+      drawAnchor(c, a, {});
+    } else {
+      const prev = a === prevA;
+      const ready = prev && (pv.state === 'ready' || pv.state === 'grab');
+      drawCableLine(c, a.x, a.y + 16, a.x, plugY, a.kind, { taut: false, sag: 5 + Math.sin(G.t * 1.5 + a.seed) * 2.2, width: 10, phase: a.seed });
+      drawAnchor(c, a, { preview: prev });
+      drawPlug(c, a.x, plugY, Math.PI / 2, a.kind, { held: ready, scale: 1.18 });
+    }
+  }
+  /* pulsing "next reachable cable" marker on top of the scene */
+  if (prevA && pv && pv.state !== 'idle') {
+    const px = prevA.x, py = prevA.y + prevA.len;
+    const st = pv.state;
+    const col = st === 'preview' ? '#ffe94a' : '#7dff6a';
+    const fast = st === 'ready' || st === 'grab';
+    const rr = 23 + Math.sin(G.t * (fast ? 9 : 3)) * (fast ? 3.2 : 1.8);
+    if (fast) {
+      const g2 = c.createRadialGradient(px, py, 4, px, py, 40);
+      g2.addColorStop(0, 'rgba(160,255,130,0.45)'); g2.addColorStop(1, 'rgba(160,255,130,0)');
+      c.fillStyle = g2; c.fillRect(px - 42, py - 42, 84, 84);
+    }
+    c.save();
+    c.strokeStyle = '#06120a'; c.lineWidth = 7.5; c.setLineDash([9, 6]); c.lineDashOffset = -G.t * (fast ? 46 : 22);
+    c.beginPath(); c.arc(px, py, rr, 0, TAU); c.stroke();
+    c.strokeStyle = col; c.lineWidth = 3.6;
+    c.beginPath(); c.arc(px, py, rr, 0, TAU); c.stroke();
+    c.setLineDash([]);
+    c.restore();
+    const label = st === 'ready' ? 'LET GO!' : st === 'grab' ? 'GRAB!' : 'NEXT CABLE';
+    drawText(c, label, clamp(px, 58, W - 58), py - 40, { font: 'italic 900 14px ' + LOGO_FONT, fill: col, stroke: '#08140a', sw: 5, sx: 1.5, sy: 2 });
+  }
+}
+
+/* Visible hand detachment on release / death: an opening hand wave that drifts
+   with the world while Bonzi keeps his momentum. */
+function drawReleaseFx(c) {
+  for (const fx of G.releaseFx) {
+    const f = clamp(fx.t / fx.dur, 0, 1), a = 1 - f;
+    const x = fx.wx - G.scroll, y = fx.y;
+    if (x < -40 || x > W + 40) continue;
+    c.save();
+    c.globalAlpha = a;
+    c.translate(x, y);
+    c.strokeStyle = '#fff6b0'; c.lineWidth = 2.6;
+    c.beginPath(); c.arc(0, 0, 10 + f * 24, 0, TAU); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 2.1;
+    c.beginPath(); c.arc(0, 4, 5, 0, TAU); c.stroke();
+    for (let i = 0; i < 5; i++) {
+      const ang = -Math.PI * 0.9 + i * Math.PI * 0.2;
+      c.beginPath();
+      c.moveTo(Math.cos(ang) * 5, 4 + Math.sin(ang) * 5);
+      c.lineTo(Math.cos(ang) * (11 + f * 6), 4 + Math.sin(ang) * (11 + f * 6));
+      c.stroke();
+    }
+    c.restore();
+  }
+}
+
 /* Main in-flight scene */
 function drawPlay(c) {
   drawBg(c, G.scroll, G.level);
@@ -2381,7 +2950,9 @@ function drawPlay(c) {
   }
   c.restore();
   drawFruits(c);
+  drawCables(c);
   drawPlayerEntity(c);
+  drawReleaseFx(c);
   drawParticles(c);
   drawEggOverlay(c);
   drawFloats(c);
@@ -2449,7 +3020,7 @@ function drawMenu(c) {
   c.fillStyle = 'rgba(0,20,60,0.25)'; c.fillRect(-sw / 2 + 4, -sh / 2 + 5, sw, sh);
   c.fillStyle = '#fff3b8'; c.fillRect(-sw / 2, -sh / 2, sw, sh);
   c.fillStyle = '#ffe680'; c.fillRect(-sw / 2, -sh / 2, sw, 4);
-  const items = ['Tap to Flap!', 'Dodge Errors!', 'Collect Bananas!', 'Beat Your High Score!'];
+  const items = ['Grab the Cable!', 'Let Go to Swing!', 'Dodge Errors!', 'Eat Bananas!'];
   const ifs = sw < 172 ? 10.5 : 12.5;
   items.forEach((txt, i) => {
     const iy = -sh / 2 + 19 + i * (sh - 22) / 4;
@@ -2637,7 +3208,7 @@ function drawPaused(c) {
   winChrome(c, dw, dh, { title: 'FlappyBonzi.exe - Paused', appIcon: '#f0a000', titleH: 19, titleY: 5, titleSize: 11, closeSize: 16 });
   dlgWarnIcon(c, 14, 40, 30);
   drawText(c, 'Bonzi is taking a little break.', 52, 48, { font: 'bold 13px ' + UI_FONT, fill: '#000', align: 'left' });
-  drawText(c, 'Tap or press SPACE to keep flying.', 52, 68, { font: 'bold 11px ' + UI_FONT, fill: '#333', align: 'left' });
+  drawText(c, 'Tap or press SPACE to keep swinging.', 52, 68, { font: 'bold 11px ' + UI_FONT, fill: '#333', align: 'left' });
   drawText(c, '(Your computer is probably fine.)', 52, 86, { font: 'italic 10px ' + UI_FONT, fill: '#555', align: 'left' });
   /* local coordinates: hot() maps them through the active translate(dx, dy) */
   hot('resume', 0, 0, dw, dh);
@@ -2686,42 +3257,37 @@ function drawBsod(c) {
 }
 
 /* ============================================================================
-   Z3R0 D4Y Films — animated studio introduction component
+   Z3R0 D4Y Films — animated studio promotional panel
    ----------------------------------------------------------------------------
-   Self-contained, reusable, zero dependencies. Reconstructs the studio ident
-   entirely with inline SVG, CSS and JavaScript (no raster artwork, no external
-   fonts, no network requests).
+   Self-contained, reusable, zero dependencies. Reconstructs the studio artwork
+   entirely with inline SVG, CSS and JavaScript (no raster images, no external
+   fonts, no network requests, no audio). It is a non-modal panel: it never
+   covers the host page, never captures keyboard/pointer input outside its own
+   YouTube button, and loops its CRT build/hold/collapse animation forever.
 
    Usage:
-     Z3R0StudioIntro.start({ duration: 5, link: 'https://www.youtube.com/@zerodayfilms88' });
-     Z3R0StudioIntro.skip();
-     Z3R0StudioIntro.stop();
-     const inst = Z3R0StudioIntro.create({ duration: 4, onComplete(info) {} });
-     inst.start();
+     <div id="promo" style="width:320px;height:267px"></div>
+     const panel = Z3R0StudioIntro.create({ mount: '#promo',
+       link: 'https://www.youtube.com/@zerodayfilms88' });
+     // starts automatically; or pass autostart: false and call panel.start()
 
    Options:
-     duration     3 .. 5 seconds (configurable, clamped)
-     link         YouTube destination URL
-     audio        true/false (default true)
-     audioCtx     optional existing AudioContext to reuse
-     audioDest    optional AudioNode destination (e.g. a master gain)
-     getMuted     optional () => boolean, checked when the intro starts
-     reducedMotion true | false | 'auto' (default 'auto')
-     onStart      called when the intro begins
-     onSkip       called when the intro is skipped
-     onComplete   called when the intro ends: ({ skipped: boolean })
-     mount        optional element to append the overlay to (default body)
+     mount         element or selector (required for create; default document.body)
+     link          YouTube destination URL (default the Z3R0 D4Y Films channel)
+     loop          loop length in seconds, 5 .. 16 (default 7.5)
+     reducedMotion true | false | 'auto' (default 'auto' follows the OS setting)
+     autostart     true | false (default true)
+     label         accessible description for the panel region
 
    Instance API:
-     start(opts)  skip()  stop()  finish()  destroy()
-     setDuration(sec)  setLink(url)  setAudio(opts)  setReducedMotion(v)
-     isActive()  getState()  element  svg  linkEl  skipEl
+     start()  stop()  destroy()
+     setLoop(sec)  setLink(url)  setReducedMotion(v)
+     isActive()  getState()  element  svg  linkEl
    ========================================================================== */
 (function (global) {
   'use strict';
 
   var DEFAULT_LINK = 'https://www.youtube.com/@zerodayfilms88';
-  var MIN_DURATION = 3, MAX_DURATION = 5, DEFAULT_DURATION = 5;
   var OUT_DUR = 0.30;                    /* CRT collapse at the end (seconds) */
   var P_START = 0.10, P_TERM = 0.30, P_ID = 0.50; /* phase boundaries (fraction of duration) */
   var VW = 1200, VH = 1000;
@@ -2916,24 +3482,16 @@ function drawBsod(c) {
 
   /* ------------------------------------------------------------------- CSS */
   var CSS = [
-    '.si-root{position:fixed;inset:0;z-index:2147483000;background:#000;display:flex;align-items:center;justify-content:center;',
-    'padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);',
-    'touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;',
-    'font-family:Tahoma,Verdana,sans-serif;overflow:hidden;}',
-    '.si-root[hidden]{display:none;}',
-    '.si-stage{position:relative;flex:none;background:#000;overflow:hidden;isolation:isolate;}',
+    '.si-root{position:relative;width:100%;height:100%;background:#000;overflow:hidden;isolation:isolate;',
+    'touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;',
+    'font-family:Tahoma,Verdana,sans-serif;}',
+    '.si-stage{position:absolute;inset:0;background:#000;overflow:hidden;}',
     '.si-stage svg{display:block;width:100%;height:100%;transform-origin:50% 50%;}',
     '.si-noise{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:3;mix-blend-mode:screen;background-repeat:repeat;image-rendering:pixelated;}',
     '.si-cta{position:absolute;left:36.2%;top:69.4%;width:61.4%;height:22.8%;display:block;border-radius:14px;cursor:pointer;',
-    'background:transparent;text-indent:-9999px;overflow:hidden;pointer-events:none;z-index:2;outline:none;}',
-    '.si-cta.si-on{pointer-events:auto;}',
+    'background:transparent;text-indent:-9999px;overflow:hidden;pointer-events:auto;z-index:2;outline:none;touch-action:manipulation;}',
     '.si-cta:focus-visible{outline:3px solid #c9ffb8;outline-offset:2px;box-shadow:0 0 0 6px rgba(90,230,80,.35);}',
     '.si-sr{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}',
-    '.si-skip{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px);z-index:5;',
-    'background:rgba(8,14,8,.74);color:#bfe8b8;border:1px solid #3f8a3a;border-radius:5px;padding:10px 14px;min-height:40px;',
-    'font:bold 11px Tahoma,Verdana,sans-serif;letter-spacing:.09em;cursor:pointer;touch-action:manipulation;}',
-    '.si-skip:hover,.si-skip:focus-visible{color:#eaffd6;border-color:#8dff7a;outline:none;box-shadow:0 0 0 2px rgba(120,240,100,.3);}',
-    '.si-skip:active{transform:translateY(1px);}',
     '.si-root.si-hot #si-cta-border{stroke:#a4ff8e;}',
     '.si-root.si-hot #si-cta-inner{stroke:#3f9a3a;}',
     '.si-root.si-hot #si-cta-text path{fill:#d2ffc2;}',
@@ -3245,142 +3803,16 @@ function drawBsod(c) {
     return noiseUri;
   }
 
-  /* ----------------------------------------------------------------- audio */
-  function getNoiseBuffer(ctx) {
-    if (ctx.__siNoise) return ctx.__siNoise;
-    var len = Math.floor(ctx.sampleRate * 1.0);
-    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    var d = buf.getChannelData(0);
-    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    ctx.__siNoise = buf;
-    return buf;
-  }
-
-  function stopIntroAudio(S, closeOwn) {
-    var a = S.audio;
-    if (!a) return;
-    S.audio = null;
-    try { a.srcs.forEach(function (s) { try { s.onended = null; s.stop(); } catch (e) {} }); } catch (e) {}
-    try { if (a.bus) a.bus.disconnect(); } catch (e) {}
-    if (a.ownCtx && a.ctx && closeOwn !== false) { try { a.ctx.close(); } catch (e) {} }
-  }
-
-  function startIntroAudio(S) {
-    var o = S.opts;
-    if (!o.audio) return;
-    var muted = typeof o.getMuted === 'function' ? !!o.getMuted() : !!o.muted;
-    if (muted) return;
-    try {
-      var ctx = o.audioCtx;
-      var ownCtx = false;
-      if (!ctx) {
-        var AC = global.AudioContext || global.webkitAudioContext;
-        if (!AC) return;
-        ctx = new AC();
-        ownCtx = true;
-      }
-      if (ctx.state === 'suspended' && ctx.resume) ctx.resume().catch(function () {});
-      var dest = o.audioDest || ctx.destination;
-      var bus = ctx.createGain(); bus.gain.value = 0.85; bus.connect(dest);
-      var noiseBuf = getNoiseBuffer(ctx);
-      var srcs = [];
-      var D = S.duration;
-      var now = ctx.currentTime + 0.035;
-
-      function tone(type, f1, f2, t, dur, vol) {
-        var osc = ctx.createOscillator(), g = ctx.createGain();
-        var t0 = Math.max(ctx.currentTime, now + t);
-        osc.type = type;
-        osc.frequency.setValueAtTime(Math.max(20, f1), t0);
-        if (f2 && f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
-        g.gain.setValueAtTime(0.0001, t0);
-        g.gain.linearRampToValueAtTime(vol, t0 + Math.min(0.012, dur * 0.3));
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-        osc.connect(g); g.connect(bus);
-        osc.start(t0); osc.stop(t0 + dur + 0.04);
-        srcs.push(osc);
-      }
-      function nz(t, dur, vol, ftype, freq, delay) {
-        var s = ctx.createBufferSource(); s.buffer = noiseBuf;
-        var f = ctx.createBiquadFilter(); f.type = ftype || 'bandpass'; f.frequency.value = freq || 1800; f.Q.value = 0.7;
-        var g = ctx.createGain();
-        var t0 = Math.max(ctx.currentTime, now + t);
-        g.gain.setValueAtTime(0.0001, t0);
-        g.gain.linearRampToValueAtTime(vol, t0 + 0.008);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-        s.connect(f); f.connect(g); g.connect(bus);
-        s.start(t0, (delay === undefined ? Math.random() * 0.4 : delay) % 0.9);
-        s.stop(t0 + dur + 0.05);
-        srcs.push(s);
-      }
-
-      /* continuous faint analog static bed */
-      var bed = ctx.createBufferSource(); bed.buffer = noiseBuf; bed.loop = true;
-      var bf = ctx.createBiquadFilter(); bf.type = 'bandpass'; bf.frequency.value = 2200; bf.Q.value = 0.5;
-      var bg = ctx.createGain();
-      bg.gain.setValueAtTime(0.0001, now);
-      bg.gain.linearRampToValueAtTime(0.055, now + 0.25);
-      bg.gain.setValueAtTime(0.055, Math.max(now + 0.4, now + D - 0.55));
-      bg.gain.linearRampToValueAtTime(0.0001, now + D - 0.15);
-      bed.connect(bf); bf.connect(bg); bg.connect(bus);
-      bed.start(now); bed.stop(now + D + 0.05);
-      srcs.push(bed);
-
-      /* 0.0-0.5s: CRT power-on */
-      tone('sine', 135, 34, 0, 0.45, 0.5);
-      tone('sine', 7200, 11200, 0.02, 0.55, 0.02);
-      nz(0, 0.34, 0.24, 'highpass', 3400);
-
-      /* 0.5-1.5s: retro startup beeps + terminal typing */
-      var t1 = P_START * D;
-      tone('square', 523, 523, t1 + 0.03, 0.07, 0.1);
-      tone('square', 784, 784, t1 + 0.12, 0.07, 0.1);
-      tone('square', 1046, 1046, t1 + 0.21, 0.15, 0.1);
-      var span = (P_TERM - P_START) * D;
-      for (var i = 0; i < 4; i++) {
-        var tt = t1 + (0.06 + i * 0.105) * span;
-        tone('square', 1750, 1050, tt, 0.026, 0.055);
-        nz(tt, 0.024, 0.09, 'highpass', 2600);
-      }
-      /* skull materialise whirr */
-      tone('sawtooth', 150, 430, t1 + 0.30 * span, 0.5, 0.032);
-      nz(t1 + 0.28 * span, 0.55, 0.035, 'bandpass', 900);
-
-      /* 1.5-2.5s: glitch + cinematic bass impact + category blips */
-      var t2 = P_TERM * D, span2 = (P_ID - P_TERM) * D;
-      nz(t2, 0.13, 0.3, 'bandpass', 1400);
-      tone('square', 1400, 110, t2, 0.12, 0.13);
-      var ti = t2 + 0.24 * span2;
-      tone('sine', 66, 30, ti, 0.78, 0.82);
-      tone('sawtooth', 98, 48, ti, 0.32, 0.1);
-      nz(ti, 0.45, 0.5, 'lowpass', 210);
-      for (var ci = 0; ci < 3; ci++) {
-        tone('square', 1300, 1300, t2 + (0.46 + ci * 0.11) * span2, 0.03, 0.035);
-      }
-
-      /* 2.5s: YouTube button illuminates */
-      var t3 = P_ID * D;
-      tone('triangle', 1046, 1046, t3, 0.3, 0.09);
-      tone('triangle', 1568, 1568, t3 + 0.09, 0.34, 0.07);
-      nz(t3, 0.22, 0.04, 'highpass', 5000);
-
-      S.audio = { ctx: ctx, bus: bus, srcs: srcs, ownCtx: ownCtx };
-    } catch (e) { /* audio unavailable: the intro stays silent */ }
-  }
-
-  /* ------------------------------------------------------------- instance */
+    /* ------------------------------------------------------------- instance */
   function create(userOpts) {
     userOpts = userOpts || {};
     var o = {
-      duration: DEFAULT_DURATION, link: DEFAULT_LINK, audio: true,
-      audioCtx: null, audioDest: null, getMuted: null, muted: false,
-      reducedMotion: 'auto', onStart: null, onSkip: null, onComplete: null,
-      mount: null
+      link: DEFAULT_LINK, loop: 7.5, reducedMotion: 'auto', autostart: true,
+      mount: null, label: 'Z3R0 D4Y Films promotional panel with a YouTube link'
     };
     for (var k in userOpts) if (Object.prototype.hasOwnProperty.call(userOpts, k) && userOpts[k] !== undefined) o[k] = userOpts[k];
-    o.duration = clamp(Number(o.duration) || DEFAULT_DURATION, MIN_DURATION, MAX_DURATION);
+    o.loop = clamp(Number(o.loop) || 7.5, 5, 16);
 
-    /* inject the stylesheet once per document */
     if (!document.getElementById(STYLE_ID)) {
       var st = document.createElement('style');
       st.id = STYLE_ID; st.textContent = CSS;
@@ -3388,13 +3820,9 @@ function drawBsod(c) {
     }
 
     var root = document.createElement('div');
-    root.id = 'si-root';
-    root.className = 'si-root';
-    root.hidden = true;
-    root.setAttribute('role', 'dialog');
-    root.setAttribute('aria-modal', 'true');
-    root.setAttribute('aria-label', 'Z3R0 D4Y Films studio introduction');
-    root.setAttribute('tabindex', '-1');
+    root.className = 'si-root si-panel';
+    root.setAttribute('role', 'complementary');
+    root.setAttribute('aria-label', o.label);
 
     var stage = document.createElement('div');
     stage.className = 'si-stage';
@@ -3403,11 +3831,10 @@ function drawBsod(c) {
     var noise = document.createElement('div');
     noise.className = 'si-noise';
     var cta = document.createElement('a');
-    cta.className = 'si-cta';
+    cta.className = 'si-cta si-on';
     cta.href = o.link;
     cta.target = '_blank';
     cta.rel = 'noopener noreferrer';
-    cta.tabIndex = -1;
     cta.setAttribute('aria-label', 'Watch Z3R0 D4Y Films on YouTube (opens in a new tab)');
     cta.textContent = 'WATCH ON YOUTUBE';
     var sr = document.createElement('p');
@@ -3416,18 +3843,13 @@ function drawBsod(c) {
     stage.appendChild(sr);
     stage.appendChild(noise);
     stage.appendChild(cta);
-    var skipBtn = document.createElement('button');
-    skipBtn.type = 'button';
-    skipBtn.className = 'si-skip';
-    skipBtn.textContent = 'SKIP INTRO \u203A';
-    skipBtn.setAttribute('aria-label', 'Skip studio introduction');
     root.appendChild(stage);
-    root.appendChild(skipBtn);
 
     var mount = o.mount || document.body;
+    if (typeof mount === 'string') mount = document.querySelector(mount);
+    if (!mount) mount = document.body;
     mount.appendChild(root);
 
-    /* collect element refs */
     function $(id) { return svg.querySelector('#' + id); }
     var els = {
       svg: svg,
@@ -3453,13 +3875,9 @@ function drawBsod(c) {
     if (noiseUri !== '') noise.style.backgroundImage = 'url("' + getNoiseUri() + '")';
 
     var S = {
-      opts: o, root: root, stage: stage, svg: svg, els: els, noise: noise,
-      cta: cta, skipBtn: skipBtn,
-      active: false, paused: false, skipped: false,
-      tl: 0, duration: o.duration, raf: 0, lastTs: 0,
-      audio: null, ownCtx: false,
-      reduced: false, ctaOn: false, ctaAppearT: 0,
-      lastNoiseK: -1
+      opts: o, root: root, stage: stage, svg: svg, els: els, noise: noise, cta: cta,
+      active: false, tl: 0, duration: o.loop, raf: 0, lastTs: 0, lastRender: 0,
+      reduced: false, ctaOn: true, lastNoiseK: -1, mql: null, onMql: null
     };
 
     function resolveReduced() {
@@ -3468,37 +3886,16 @@ function drawBsod(c) {
       if (rm === false) return false;
       try { return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
     }
-
-    /* stage fit: preserve the 6:5 artwork aspect inside the available viewport */
-    function fit() {
-      var rw = global.innerWidth || document.documentElement.clientWidth || 1200;
-      var rh = global.innerHeight || document.documentElement.clientHeight || 1000;
-      var cs = global.getComputedStyle ? global.getComputedStyle(root) : null;
-      var pt = cs ? parseFloat(cs.paddingTop) || 0 : 0;
-      var pr = cs ? parseFloat(cs.paddingRight) || 0 : 0;
-      var pb = cs ? parseFloat(cs.paddingBottom) || 0 : 0;
-      var pl = cs ? parseFloat(cs.paddingLeft) || 0 : 0;
-      var aw = Math.max(1, rw - pl - pr), ah = Math.max(1, rh - pt - pb);
-      var s = Math.min(aw / VW, ah / VH);
-      var w = Math.max(1, Math.floor(VW * s)), h = Math.max(1, Math.floor(VH * s));
-      stage.style.width = w + 'px';
-      stage.style.height = h + 'px';
-    }
-
     function setCtaOn(on) {
       if (S.ctaOn === on) return;
       S.ctaOn = on;
       cta.classList.toggle('si-on', on);
       cta.tabIndex = on ? 0 : -1;
     }
-
-    function applyLink(url) {
-      o.link = url || DEFAULT_LINK;
-      cta.href = o.link;
-    }
+    function applyLink(url) { o.link = url || DEFAULT_LINK; cta.href = o.link; }
     applyLink(o.link);
+    setCtaOn(true);
 
-    /* ------------------------------------------------------------ render */
     function setTransform(node, tx, ty, skewX, scaleY) {
       var cx = tx.cx, cy = tx.cy;
       node.setAttribute('transform',
@@ -3508,6 +3905,7 @@ function drawBsod(c) {
         'translate(' + (-cx).toFixed(2) + ' ' + (-cy).toFixed(2) + ')');
     }
 
+    /* Render one frame of the loop at time tl (0 .. duration). */
     function render(tl) {
       var D = S.duration;
       var reduced = S.reduced;
@@ -3693,40 +4091,14 @@ function drawBsod(c) {
         }
       }
 
-      /* --- WATCH ON YOUTUBE button --- */
-      var ctaStart = P_ID * D;
-      var ctaA = clamp((tl - ctaStart) / 0.30, 0, 1);
-      if (tl < ctaStart) {
-        els.cta.setAttribute('opacity', '0');
-        els.ctaGlow.setAttribute('opacity', '0');
-        setCtaOn(false);
-      } else {
-        setCtaOn(true);
-        var sc;
-        if (reduced) {
-          els.cta.setAttribute('opacity', ctaA >= 0.5 ? '1' : '0');
-          sc = 1;
-        } else {
-          els.cta.setAttribute('opacity', clamp(ctaA * 2.2, 0, 1).toFixed(2));
-          sc = 0.8 + 0.2 * easeOutBack(ctaA);
-        }
-        els.ctaIn.setAttribute('transform',
-          'translate(800 810) scale(' + sc.toFixed(4) + ') translate(-800 -810)');
-        /* icon pops in slightly behind the button */
-        var ytA = clamp((tl - ctaStart - 0.06) / 0.26, 0, 1);
-        var ys = 0.6 + 0.4 * easeOutBack(ytA);
-        els.yt.setAttribute('transform',
-          'translate(579 816) scale(' + ys.toFixed(3) + ') translate(-579 -816)');
-        els.yt.setAttribute('opacity', clamp(ytA * 2, 0, 1).toFixed(2));
-        /* illumination: burst on appear, calm breathing pulse afterwards */
-        var glow;
-        if (reduced) glow = 0.25;
-        else {
-          var burst = Math.max(0, 1 - ctaA) * 0.45;
-          glow = 0.18 + 0.10 * Math.sin(tl * 3.1) + burst;
-        }
-        els.ctaGlow.setAttribute('opacity', clamp(glow, 0, 1).toFixed(2));
-      }
+      /* --- WATCH ON YOUTUBE button: always visible and clickable --- */
+      setCtaOn(true);
+      els.cta.setAttribute('opacity', '1');
+      els.ctaIn.setAttribute('transform', 'translate(800 810) scale(1) translate(-800 -810)');
+      els.yt.setAttribute('transform', 'translate(579 816) scale(1) translate(-579 -816)');
+      els.yt.setAttribute('opacity', '1');
+      var ctaGlow = reduced ? 0.25 : (0.22 + 0.12 * Math.sin(tl * 3.1));
+      els.ctaGlow.setAttribute('opacity', clamp(ctaGlow, 0, 1).toFixed(2));
 
       /* --- scanlines, rolling band, vignette, noise --- */
       var scanRamp = smooth(clamp((p - 0.05) / 0.18, 0, 1));
@@ -3818,131 +4190,97 @@ function drawBsod(c) {
       }
     }
 
+
     /* ---------------------------------------------------------- lifecycle */
-    function cancelRaf() {
-      if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; }
+    function cancelRaf() { if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0; } }
+
+    function renderStill() {
+      S.reduced = true;
+      root.classList.add('si-reduced');
+      S.tl = S.duration * 0.62;
+      render(S.tl);
+      svg.style.transform = ''; svg.style.opacity = '';
+    }
+    function renderMotion(ts) {
+      root.classList.remove('si-reduced');
     }
 
-    function loop(ts) {
+    function frame(ts) {
       if (!S.active) return;
-      S.raf = requestAnimationFrame(loop);
-      var dt = S.lastTs ? (ts - S.lastTs) / 1000 : 0;
+      S.raf = requestAnimationFrame(frame);
+      if (S.reduced) return;
+      if (!S.lastTs) S.lastTs = ts;
+      var dt = (ts - S.lastTs) / 1000;
       S.lastTs = ts;
       if (!(dt > 0)) dt = 0;
-      if (dt > 0.5) dt = 0.5; /* keep wall-clock duration even after a long frame; audio is scheduled on the audio clock */
-      if (!S.paused) S.tl += dt;
-      render(S.tl);
-      if (S.tl >= S.duration) complete(S.skipped);
-    }
-
-    function hide() {
-      S.active = false; S.paused = false;
-      cancelRaf();
-      root.hidden = true;
-      root.classList.remove('si-hot', 'si-pressed', 'si-reduced');
-      setCtaOn(false);
-      svg.style.transform = ''; svg.style.opacity = '';
-      document.removeEventListener('visibilitychange', onVis);
-      global.removeEventListener('blur', onBlur);
-      global.removeEventListener('focus', onFocus);
-      global.removeEventListener('resize', fit);
-      global.removeEventListener('orientationchange', onResizeOrient);
-    }
-
-    function complete(skipped) {
-      if (!S.active) return;
-      var cb = o.onComplete;
-      var wasSkipped = !!skipped;
-      if (skipped && typeof o.onSkip === 'function') { try { o.onSkip(); } catch (e) {} }
-      stopIntroAudio(S, true);
-      hide();
-      if (typeof cb === 'function') { try { cb({ skipped: wasSkipped }); } catch (e) {} }
-    }
-
-    function skip() {
-      if (!S.active) return;
-      if (S.skipped) return;
-      S.skipped = true;
-      S.paused = false;
-      stopIntroAudio(S, true);
-      /* jump to the end of the collapse so the hand-off is effectively instant */
-      S.tl = Math.max(S.tl, S.duration - 0.14);
-    }
-
-    function finish() {
-      if (!S.active) return;
-      S.tl = S.duration;
-    }
-
-    function stop() {
-      if (!S.active) return;
-      stopIntroAudio(S, true);
-      hide();
-    }
-
-    function onVis() {
-      if (document.hidden && S.active && !S.paused) pause();
-      else if (!document.hidden && S.active && S.paused) resume();
-    }
-    function onBlur() {
-      if (S.active && !S.paused && S.tl < S.duration - OUT_DUR) pause();
-    }
-    function onFocus() {
-      if (S.active && S.paused) resume();
-    }
-    function onResizeOrient() { setTimeout(fit, 120); }
-
-    function pause() {
-      if (!S.active) return;
-      S.paused = true;
-      S.lastTs = 0;
-      stopIntroAudio(S, false);
-    }
-    function resume() {
-      if (!S.active) return;
-      S.paused = false;
-      S.lastTs = 0;
-      S.ctaAppearT = S.ctaAppearT || 0;
-    }
-
-    function start(opts) {
-      if (S.active) return false;
-      if (opts && typeof opts === 'object') {
-        if (opts.duration !== undefined) S.duration = clamp(Number(opts.duration) || DEFAULT_DURATION, MIN_DURATION, MAX_DURATION);
-        else S.duration = clamp(Number(o.duration) || DEFAULT_DURATION, MIN_DURATION, MAX_DURATION);
-        if (opts.link !== undefined) applyLink(opts.link);
-      } else {
-        S.duration = clamp(Number(o.duration) || DEFAULT_DURATION, MIN_DURATION, MAX_DURATION);
+      if (dt > 0.5) dt = 0.5;
+      S.tl += dt;
+      if (S.tl >= S.duration) S.tl = S.tl % S.duration;
+      /* ~30 fps SVG updates are plenty for the CRT ambience and keep the game loop light */
+      if (ts - S.lastRender >= 30) {
+        S.lastRender = ts;
+        render(S.tl);
       }
-      o.duration = S.duration;
-      S.reduced = resolveReduced();
-      S.active = true; S.paused = false; S.skipped = false;
-      S.tl = 0; S.lastTs = 0; S.lastNoiseK = -1;
-      S.ctaAppearT = 0;
-      root.hidden = false;
-      root.classList.toggle('si-reduced', S.reduced);
-      root.classList.remove('si-hot', 'si-pressed');
+    }
+
+    function applyReduced() {
+      var red = resolveReduced();
+      if (red) {
+        S.reduced = true;
+        renderStill();
+      } else {
+        S.reduced = false;
+        root.classList.remove('si-reduced');
+        S.lastTs = 0; S.lastRender = 0;
+        render(S.tl);
+      }
+    }
+
+    function onMql() {
+      if (!S.active) return;
+      applyReduced();
+      if (!S.reduced) { S.lastTs = 0; S.lastRender = 0; }
+    }
+    function listenMql() {
+      try {
+        S.mql = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        if (S.mql) {
+          S.onMql = onMql;
+          if (S.mql.addEventListener) S.mql.addEventListener('change', S.onMql);
+          else if (S.mql.addListener) S.mql.addListener(S.onMql);
+        }
+      } catch (e) { /* ignore */ }
+    }
+    function unlistenMql() {
+      try {
+        if (S.mql && S.onMql) {
+          if (S.mql.removeEventListener) S.mql.removeEventListener('change', S.onMql);
+          else if (S.mql.removeListener) S.mql.removeListener(S.onMql);
+        }
+      } catch (e) { /* ignore */ }
+      S.mql = null; S.onMql = null;
+    }
+
+    function start() {
+      if (S.active) return false;
+      S.active = true;
+      S.tl = 0; S.lastTs = 0; S.lastRender = 0; S.lastNoiseK = -1;
       svg.style.transform = ''; svg.style.opacity = '';
-      fit();
-      render(0);
-      setCtaOn(false);
-
-      document.addEventListener('visibilitychange', onVis);
-      global.addEventListener('blur', onBlur);
-      global.addEventListener('focus', onFocus);
-      global.addEventListener('resize', fit);
-      global.addEventListener('orientationchange', onResizeOrient);
-
-      try { root.focus({ preventScroll: true }); } catch (e) {}
-
-      startIntroAudio(S);
-      if (typeof o.onStart === 'function') { try { o.onStart(); } catch (e) {} }
-      S.raf = requestAnimationFrame(loop);
+      listenMql();
+      applyReduced();
+      if (!S.reduced) render(0);
+      S.raf = requestAnimationFrame(frame);
       return true;
     }
+    function stop() {
+      if (!S.active) return;
+      S.active = false;
+      cancelRaf();
+      unlistenMql();
+    }
 
-    /* CTA link interaction: Telegram Mini App external link when available,
-       regular new-tab anchor otherwise. Never starts gameplay or traps input. */
+    /* YouTube link: Telegram Mini App external link when available, normal
+       new-tab anchor otherwise. The panel never starts gameplay or traps input. */
     function onCtaClick(ev) {
       ev.stopPropagation();
       var url = o.link || DEFAULT_LINK;
@@ -3951,12 +4289,10 @@ function drawBsod(c) {
         try {
           ev.preventDefault();
           tg.WebApp.openLink(url, { try_instant_view: false });
-          pause();
           return;
         } catch (e) { /* fall through to the normal link */ }
       }
-      /* normal anchor opens in a new tab; the window blur pauses the countdown */
-      pause();
+      /* normal anchor opens in a new tab */
     }
     cta.addEventListener('click', onCtaClick);
     cta.addEventListener('pointerdown', function (ev) {
@@ -3975,97 +4311,56 @@ function drawBsod(c) {
     cta.addEventListener('focus', function () { root.classList.add('si-hot'); });
     cta.addEventListener('blur', function () { root.classList.remove('si-hot'); });
 
-    skipBtn.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      skip();
-    });
-    skipBtn.addEventListener('pointerdown', function (ev) { ev.stopPropagation(); });
-
-    /* block stray pointer / touch / wheel input from reaching the game */
-    root.addEventListener('pointerdown', function (ev) {
-      if (ev.target === root || ev.target === stage || ev.target === svg || ev.target === noise) {
-        ev.stopPropagation();
-        /* A click on the dark backdrop after returning from YouTube wakes the
-           countdown instead of skipping or pressing anything. */
-        if (S.active && S.paused) resume();
-      }
-    });
-    root.addEventListener('keydown', function (ev) {
-      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); skip(); return; }
-      if (S.active && S.paused && (ev.key === ' ' || ev.key === 'Enter')) resume();
-      ev.stopPropagation();
-    });
-    root.addEventListener('touchmove', function (ev) { ev.preventDefault(); }, { passive: false });
-    root.addEventListener('wheel', function (ev) { ev.preventDefault(); }, { passive: false });
-    root.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
-
-    return {
+    var inst = {
       start: start,
-      skip: skip,
       stop: stop,
-      finish: finish,
-      pause: pause,
-      resume: resume,
-      setDuration: function (sec) {
-        o.duration = clamp(Number(sec) || DEFAULT_DURATION, MIN_DURATION, MAX_DURATION);
-        if (!S.active) S.duration = o.duration;
-        return o.duration;
-      },
-      setLink: function (url) { applyLink(url); },
-      setAudio: function (a) {
-        if (a && typeof a === 'object') {
-          if (a.enabled !== undefined) o.audio = !!a.enabled;
-          if (a.ctx !== undefined) o.audioCtx = a.ctx;
-          if (a.dest !== undefined) o.audioDest = a.dest;
-          if (a.getMuted !== undefined) o.getMuted = a.getMuted;
-          if (a.muted !== undefined) o.muted = !!a.muted;
-        } else o.audio = !!a;
-      },
-      setReducedMotion: function (v) { o.reducedMotion = v; if (S.active) S.reduced = resolveReduced(); },
       isActive: function () { return S.active; },
-      pause: pause,
-      resume: resume,
       getState: function () {
         return {
-          active: S.active, tl: S.tl, duration: S.duration, paused: S.paused,
-          skipped: S.skipped, reduced: S.reduced, ctaOn: S.ctaOn, audio: !!S.audio,
-          link: o.link, phase: S.tl < S.duration * P_START ? 'startup' :
+          panel: true, active: S.active, tl: S.tl, duration: S.duration, loop: S.duration,
+          reduced: S.reduced, ctaOn: S.ctaOn, link: o.link,
+          phase: S.tl < S.duration * P_START ? 'startup' :
             S.tl < S.duration * P_TERM ? 'terminal' :
             S.tl < S.duration * P_ID ? 'identity' : 'hold'
         };
       },
-      element: root, svg: svg, linkEl: cta, skipEl: skipBtn, stage: stage,
+      setLoop: function (sec) {
+        o.loop = clamp(Number(sec) || 7.5, 5, 16);
+        S.duration = o.loop;
+        if (S.active) { S.tl = S.tl % S.duration; if (S.reduced) renderStill(); }
+        return o.loop;
+      },
+      setLink: function (url) { applyLink(url); },
+      setReducedMotion: function (v) {
+        o.reducedMotion = v;
+        if (S.active) applyReduced();
+        else if (S.reduced !== resolveReduced()) { if (resolveReduced()) renderStill(); else S.reduced = false; }
+      },
+      element: root, svg: svg, linkEl: cta, stage: stage,
       destroy: function () {
         stop();
         if (root.parentNode) root.parentNode.removeChild(root);
       }
     };
+    if (o.autostart) start();
+    return inst;
   }
 
-  /* ------------------------------------------------------ default singleton */
-  var singleton = null;
-  function ensure() { if (!singleton) singleton = create(); return singleton; }
-
+  /* ------------------------------------------------------ default helper */
+  var last = null;
   var api = {
     create: create,
     DEFAULT_LINK: DEFAULT_LINK,
-    MIN_DURATION: MIN_DURATION,
-    MAX_DURATION: MAX_DURATION,
-    start: function (opts) {
-      var inst = singleton || (singleton = create(opts && typeof opts === 'object' ? opts : {}));
-      return inst.start(opts && typeof opts === 'object' ? opts : undefined);
+    mount: function (mount, opts) {
+      var o = {};
+      for (var k in (opts || {})) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
+      o.mount = mount;
+      last = create(o);
+      return last;
     },
-    skip: function () { if (singleton) singleton.skip(); },
-    stop: function () { if (singleton) singleton.stop(); },
-    finish: function () { if (singleton) singleton.finish(); },
-    setDuration: function (s) { return ensure().setDuration(s); },
-    setLink: function (u) { ensure().setLink(u); },
-    setAudio: function (a) { ensure().setAudio(a); },
-    setReducedMotion: function (v) { ensure().setReducedMotion(v); },
-    isActive: function () { return !!(singleton && singleton.isActive()); },
-    getState: function () { return singleton ? singleton.getState() : { active: false, tl: 0, duration: DEFAULT_DURATION }; },
-    get instance() { return singleton; }
+    destroy: function () { if (last) { last.destroy(); last = null; } },
+    get instance() { return last; },
+    getState: function () { return last ? last.getState() : { panel: true, active: false, tl: 0, loop: 0, reduced: false, ctaOn: false, link: DEFAULT_LINK }; }
   };
 
   global.Z3R0StudioIntro = api;
@@ -4301,67 +4596,39 @@ function hitId(x, y) {
 }
 
 /* ----------------------------------------------------------------------------
-   Studio introduction: PLAY -> Z3R0 D4Y Films ident -> gameplay.
-   Try Again never shows the intro. No frequency tracking or cooldowns.
+   Z3R0 D4Y Films: a permanent, silent, looping promotional panel that lives
+   outside the game canvas. It never blocks or delays gameplay. The YouTube CTA
+   inside the panel is the channel link.
    -------------------------------------------------------------------------- */
 const STUDIO_URL = 'https://www.youtube.com/@zerodayfilms88';
-function startStudioIntro() {
-  if (G.state !== 'menu') return;
-  if (Z3R0StudioIntro.isActive()) return; /* never stack introductions */
-  audioUnlock(true); /* resume the audio context only; music waits for gameplay */
-  sfx('click');
-  Z3R0StudioIntro.start({
-    duration: 5,
+function mountStudioPanel() {
+  const host = document.getElementById('studio-panel');
+  if (!host || !window.Z3R0StudioIntro || window.__studioPanel) return;
+  window.__studioPanel = Z3R0StudioIntro.create({
+    mount: host,
     link: STUDIO_URL,
-    audio: true,
-    audioCtx: AU.ctx,
-    audioDest: AU.master,
-    getMuted: () => !!store.muted,
-    onStart: () => { G.state = 'intro'; G.hover = null; G.pressed = null; G.hot.length = 0; },
-    onComplete: () => {
-      if (G.state !== 'intro') return;
-      audioUnlock();
-      startGame();
-      draw(); /* paint the first gameplay frame now so the old menu frame never flashes */
-    }
+    loop: 7.5,
+    reducedMotion: 'auto',
+    autostart: true
   });
 }
 
-/* Small permanent channel credit on the main menu (real HTML link, so it is
-   clickable, keyboard accessible and never feeds input into the game). */
-const studioLink = document.createElement('a');
-studioLink.id = 'studio-link';
-studioLink.href = STUDIO_URL;
-studioLink.target = '_blank';
-studioLink.rel = 'noopener noreferrer';
-studioLink.textContent = 'A Z3R0 D4Y Films Production';
-studioLink.setAttribute('aria-label', 'A Z3R0 D4Y Films Production - open the YouTube channel in a new tab');
-let studioLinkShown = false;
-function updateStudioLink() {
-  const show = G.state === 'menu' && !Z3R0StudioIntro.isActive();
-  if (show) {
-    const r = cv.getBoundingClientRect();
-    /* Desktop: bottom-left corner (clear of the centered stats). Narrow screens:
-       bottom centre, right under the stats line. */
-    if (W >= 620) {
-      studioLink.style.left = (r.left + 12) + 'px';
-      studioLink.style.transform = 'translate(0, -50%)';
-    } else {
-      studioLink.style.left = (r.left + r.width / 2) + 'px';
-      studioLink.style.transform = 'translate(-50%, -50%)';
-    }
-    studioLink.style.top = (r.top + (GY - 13) / H * r.height) + 'px';
-  }
-  if (show !== studioLinkShown) {
-    studioLinkShown = show;
-    studioLink.style.display = show ? 'block' : 'none';
-  }
+/* ----------------------------------------------------------------------------
+   Input
+   -------------------------------------------------------------------------- */
+function evPos(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H };
+}
+function hitId(x, y) {
+  for (let i = G.hot.length - 1; i >= 0; i--) { const r = G.hot[i]; if (inRect(x, y, r)) return r.id; }
+  return null;
 }
 
 function handleButton(id) {
   switch (id) {
     case 'mute': toggleMute(); break;
-    case 'play': startStudioIntro(); break;
+    case 'play': audioUnlock(); sfx('click'); startGame(); break;
     case 'again': audioUnlock(); sfx('click'); startGame(); break;
     case 'blame': audioUnlock(); sfx('click'); doBlame(); break;
     case 'blameagain': audioUnlock(); sfx('click'); doBlameAgain(); break;
@@ -4377,17 +4644,15 @@ function handleButton(id) {
 
 function onDown(e) {
   e.preventDefault();
-  if (G.state === 'intro') return; /* never feed input through the intro */
   const p = evPos(e);
   if (e.pointerType !== 'mouse') { G.hover = null; }
   const id = hitId(p.x, p.y);
   G.pressed = id; G.hover = id || G.hover;
-  /* Music starts with gameplay, not with the PLAY tap (the intro has its own audio). */
   audioUnlock(G.state === 'menu' && (!id || id === 'play'));
   if (id) { handleButton(id); return; }
   switch (G.state) {
-    case 'menu': sfx('click'); startStudioIntro(); break;
-    case 'play': flap(); break;
+    case 'menu': audioUnlock(); sfx('click'); startGame(); break;
+    case 'play': swingTap(); break;
     case 'paused': resumeGame(); break;
     case 'bsod': bsodContinue(); break;
     default: break;
@@ -4415,7 +4680,6 @@ function resumeGame() {
   if (G.state !== 'paused') return;
   G.state = 'play';
   audioUnlock();
-  G.player.vy = Math.min(G.player.vy, -160);
   sfx('click');
 }
 function bsodContinue() {
@@ -4425,24 +4689,22 @@ function bsodContinue() {
 }
 
 function onKey(e) {
-  /* Keyboard events on real links/buttons (intro CTA, skip, menu credit) belong
-     to those controls, not to the game. */
+  /* Keyboard events on the YouTube panel link or other real buttons belong to
+     those controls, not to the game. */
   if (e.target && e.target !== cv && e.target.closest && e.target.closest('a,button')) return;
   if (e.repeat) return;
   const k = e.code;
   if (k === 'Escape') {
-    if (G.state === 'intro') { Z3R0StudioIntro.skip(); return; }
     if (G.state === 'card') { G.state = 'over'; G.overT = 1; }
     return;
   }
-  if (G.state === 'intro') return; /* intro swallows gameplay keys */
   if (k === 'KeyM') { audioUnlock(G.state === 'menu'); toggleMute(); return; }
   if (k === 'Space' || k === 'ArrowUp' || k === 'KeyW' || k === 'Enter') {
     e.preventDefault();
     audioUnlock(G.state === 'menu' && (G.hover !== 'play'));
     switch (G.state) {
-      case 'menu': sfx('click'); startStudioIntro(); break;
-      case 'play': flap(); break;
+      case 'menu': audioUnlock(); sfx('click'); startGame(); break;
+      case 'play': swingTap(); break;
       case 'paused': resumeGame(); break;
       case 'bsod': bsodContinue(); break;
       case 'over': case 'blame': sfx('click'); startGame(); break;
@@ -4456,22 +4718,44 @@ function onKey(e) {
    -------------------------------------------------------------------------- */
 function fit() {
   const vw = Math.max(1, window.innerWidth), vh = Math.max(1, window.innerHeight);
-  const aspect = clamp(vw / vh, 0.5625, 1.625);
-  let cssW = vh * aspect, cssH = vh;
-  if (cssW > vw) { cssW = vw; cssH = vw / aspect; }
+  const shell = document.getElementById('shell'), panelEl = document.getElementById('studio-panel');
+  /* Desktop: panel alongside the game. Phones/portrait: compact panel below. */
+  const side = vw >= 720 && vw / vh >= 1.05;
+  const pad = side ? 10 : 8;
+  const gap = side ? Math.max(10, Math.round(vw * 0.011)) : 8;
+  let panelW, panelH;
+  if (side) {
+    panelW = Math.round(clamp(vw * 0.2, 200, 330));
+    panelH = Math.round(panelW * 5 / 6);
+    if (panelH > vh - pad * 2) { panelH = vh - pad * 2; panelW = Math.round(panelH * 6 / 5); }
+  } else {
+    panelH = Math.round(clamp(vh * 0.24, 104, 250));
+    panelW = Math.round(panelH * 6 / 5);
+    const maxW = vw - pad * 2;
+    if (panelW > maxW) { panelW = maxW; panelH = Math.round(panelW * 5 / 6); }
+  }
+  const availW = Math.max(80, vw - pad * 2 - (side ? panelW + gap : 0));
+  const availH = Math.max(80, vh - pad * 2 - (side ? 0 : panelH + gap));
+  const aspect = clamp(availW / availH, 0.5625, 1.625);
+  let cssW = availH * aspect, cssH = availH;
+  if (cssW > availW) { cssW = availW; cssH = cssW / aspect; }
   const newW = Math.round(H * aspect);
   const oldW = W;
   W = newW;
   cv.width = W; cv.height = H;
   cv.style.width = Math.floor(cssW) + 'px';
   cv.style.height = Math.floor(cssH) + 'px';
+  if (panelEl) { panelEl.style.width = panelW + 'px'; panelEl.style.height = panelH + 'px'; }
+  if (shell) { shell.style.flexDirection = side ? 'row' : 'column'; shell.style.gap = gap + 'px'; }
   ctx.imageSmoothingEnabled = false;
   if (oldW && oldW !== W && G.pipes && G.pipes.length) {
     const k = W / oldW;
     for (const p of G.pipes) p.x *= k;
     for (const f of G.fruits) f.x *= k;
     if (G.eggs.bigBanana) G.eggs.bigBanana.x *= k;
-    if (G.state === 'play') G.player.x = playerHomeX();
+    if (G.anchors) for (const a of G.anchors) a.x *= k;
+    if (G.releaseFx) for (const fx of G.releaseFx) fx.x *= k;
+    if (G.state === 'play' && G.player && !G.player.attached) { G.player.hx *= k; G.player.x *= k; }
   }
 }
 
@@ -4495,7 +4779,6 @@ function draw() {
   c.imageSmoothingEnabled = false;
   switch (G.state) {
     case 'menu': drawMenu(c); break;
-    case 'intro': break; /* studio intro overlay covers the canvas; nothing to draw */
     case 'play': drawPlay(c); break;
     case 'paused': drawPlay(c); drawPaused(c); break;
     case 'dying':
@@ -4506,14 +4789,13 @@ function draw() {
     case 'bsod': drawBsod(c); break;
     case 'card': drawOver(c); drawCardOverlay(c); break;
   }
-  if (G.state !== 'bsod' && G.state !== 'card' && G.state !== 'intro') drawMuteBtn(c);
-  updateStudioLink();
+  if (G.state !== 'bsod' && G.state !== 'card') drawMuteBtn(c);
 }
 
 function boot() {
   fit();
   buildBg();
-  document.body.appendChild(studioLink);
+  mountStudioPanel();
   G.player.x = playerHomeX(); G.player.y = H * 0.42;
   cv.addEventListener('pointerdown', onDown, { passive: false });
   cv.addEventListener('pointermove', onMove, { passive: true });
@@ -4521,7 +4803,6 @@ function boot() {
   window.addEventListener('pointercancel', onUp, { passive: true });
   window.addEventListener('keydown', onKey, { passive: false });
   window.addEventListener('resize', fit);
-  window.addEventListener('resize', updateStudioLink);
   window.addEventListener('orientationchange', () => setTimeout(fit, 150));
   document.addEventListener('contextmenu', (e) => { if (e.target === cv) e.preventDefault(); });
   document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
@@ -4546,7 +4827,8 @@ function boot() {
 window.__FB = {
   G, store, SPR,
   start: () => startGame(),
-  flap: () => { if (G.state === 'play') flap(); },
+  tap: () => { if (G.state === 'play') swingTap(); },
+  flap: () => { if (G.state === 'play') swingTap(); },
   step: (dt) => update(dt),
   setScore: (n) => { G.score = n; },
   triggerEgg: (name) => { triggerEgg(name || null); },
@@ -4567,12 +4849,14 @@ window.__FB = {
   levelFor: (s) => levelFor(s),
   speak: (id, opts) => speak(id, opts),
   pickLine: (pool) => pickLine(pool),
-  /* studio introduction hooks for the tests */
-  intro: () => Z3R0StudioIntro.getState(),
-  startIntro: () => startStudioIntro(),
-  skipIntro: () => Z3R0StudioIntro.skip(),
-  stopIntro: () => Z3R0StudioIntro.stop(),
-  studioLink: () => studioLink,
+  /* cable-swing hooks for the tests */
+  swing: () => (typeof swingInfo === 'function' ? swingInfo() : null),
+  anchors: () => (G.anchors || []).map((a) => ({ id: a.id, x: a.x, y: a.y, len: a.len, plugX: a.x, plugY: a.y + a.len, kind: a.kind, era: a.era, state: a.state, used: a.used })),
+  preview: () => (G.preview ? { state: G.preview.state, anchorId: G.preview.anchor ? G.preview.anchor.id : null, gx: G.preview.gx } : null),
+  releaseLog: () => (G.releaseLog || []).map((r) => Object.assign({}, r)),
+  /* studio panel hooks for the tests */
+  panel: () => (window.__studioPanel ? window.__studioPanel.getState() : null),
+  studioLink: () => (window.__studioPanel ? window.__studioPanel.linkEl : null),
 };
 
 boot();

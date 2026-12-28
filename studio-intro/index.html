@@ -3,20 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Z3R0 D4Y Films — Studio Intro (standalone component demo)</title>
+<title>Z3R0 D4Y Films — Studio Promo Panel (standalone component demo)</title>
 <style>
   html, body { margin: 0; padding: 0; min-height: 100%; background: #101418; color: #dbe7dc;
     font-family: Tahoma, Verdana, sans-serif; }
-  main { max-width: 640px; margin: 0 auto; padding: 28px 18px; }
+  main { max-width: 720px; margin: 0 auto; padding: 28px 18px; }
   h1 { font-size: 20px; letter-spacing: .04em; margin: 0 0 4px; }
   p { font-size: 13px; line-height: 1.5; color: #9fb3a2; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; align-items: center; }
+  .demo { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; margin: 18px 0; }
+  #promo { width: 360px; height: 300px; flex: none; border-radius: 10px; overflow: hidden;
+    box-shadow: 0 0 0 2px #061b3a, 0 8px 26px rgba(0, 0, 0, 0.5); background: #000; }
+  .fakegame { flex: 1 1 220px; min-height: 300px; border: 1px dashed #2c4a33; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; color: #6f8a74; font-size: 12px;
+    text-align: center; padding: 12px; }
   button { background: #173a1c; color: #d6ffd0; border: 1px solid #4bd448; border-radius: 6px;
     padding: 10px 16px; font: bold 13px Tahoma, Verdana, sans-serif; cursor: pointer; }
   button:hover, button:focus-visible { background: #1f5226; border-color: #9dff86; outline: none; }
   label { font-size: 12px; color: #b9c9bb; }
-  input[type=number] { width: 64px; background: #0c1210; color: #d6ffd0; border: 1px solid #35553a;
-    border-radius: 4px; padding: 6px; font: 13px Tahoma, sans-serif; }
+  input[type=range] { vertical-align: middle; }
   code { background: #0c1210; padding: 1px 5px; border-radius: 3px; color: #9dff86; }
   pre { background: #0c1210; border: 1px solid #26332a; border-radius: 6px; padding: 12px;
     overflow: auto; font-size: 12px; color: #b8d0bd; }
@@ -25,51 +30,64 @@
 </head>
 <body>
 <main>
-  <h1>Z3R0 D4Y Films — Studio Intro</h1>
-  <p>Reusable, self-contained studio ident component. It is the exact same
+  <h1>Z3R0 D4Y Films — Studio Promo Panel</h1>
+  <p>Reusable, self-contained, non-modal studio panel. It is the exact same
      <code>studio-intro.js</code> file that is inlined into FlappyBonzi's single
-     <code>index.html</code>. No dependencies, no raster art, no external fonts.</p>
+     <code>index.html</code>. Silent, zero dependencies, no raster art, no external fonts.
+     It loops forever beside your content and never takes input outside its YouTube button.</p>
+  <div class="demo">
+    <div id="promo" aria-label="Z3R0 D4Y Films promotional panel"></div>
+    <div class="fakegame">Your game or page stays here.<br>Clicks and keys go to this area, not the panel.</div>
+  </div>
   <div class="row">
-    <button id="play" type="button">Start intro</button>
-    <label>Duration (3–5 s): <input id="dur" type="number" min="3" max="5" step="0.5" value="5"></label>
+    <button id="toggle" type="button">Stop loop</button>
+    <label>Loop length: <input id="loop" type="range" min="5" max="16" step="0.5" value="7.5"> <span id="loopv">7.5 s</span></label>
     <button id="reduced" type="button">Reduced motion: auto</button>
   </div>
   <div id="status"></div>
   <p>API: <code>Z3R0StudioIntro.create(opts)</code> ·
-     <code>start(opts)</code> · <code>skip()</code> · <code>stop()</code> ·
-     <code>finish()</code> · <code>setDuration(sec)</code> · <code>setLink(url)</code> ·
-     <code>setAudio(opts)</code> · <code>setReducedMotion(v)</code> ·
-     <code>isActive()</code> · <code>getState()</code></p>
-  <pre>var intro = Z3R0StudioIntro.create({
-  duration: 5,                                  // 3 .. 5 seconds
+     <code>start()</code> · <code>stop()</code> · <code>destroy()</code> ·
+     <code>setLoop(sec)</code> · <code>setLink(url)</code> ·
+     <code>setReducedMotion(v)</code> · <code>isActive()</code> · <code>getState()</code> ·
+     <code>isActive()</code> · <code>linkEl</code></p>
+  <pre>var panel = Z3R0StudioIntro.create({
+  mount: '#promo',
   link: 'https://www.youtube.com/@zerodayfilms88',
-  audio: true,                                  // procedural Web Audio ident
-  reducedMotion: 'auto',                        // respects prefers-reduced-motion
-  onComplete: function (info) { /* start your game */ }
+  loop: 7.5,                 // loop length in seconds, 5 .. 16
+  reducedMotion: 'auto'      // true | false | 'auto' (follows prefers-reduced-motion)
 });
-intro.start();
-// intro.skip(); intro.stop(); intro.setDuration(3.5);</pre>
+// panel.start(); panel.stop(); panel.setLoop(9); panel.destroy();</pre>
 </main>
 <script src="studio-intro.js"></script>
 <script>
 (function () {
   var reducedMode = 'auto';
-  var intro = Z3R0StudioIntro.create({
-    duration: 5,
+  var panel = Z3R0StudioIntro.create({
+    mount: '#promo',
     link: 'https://www.youtube.com/@zerodayfilms88',
-    onStart: function () { setStatus('Intro running…'); },
-    onSkip: function () { setStatus('Skipped.'); },
-    onComplete: function (info) { setStatus(info.skipped ? 'Completed (skipped in ' + info.elapsed.toFixed(2) + 's).' : 'Completed.'); }
+    loop: 7.5,
+    reducedMotion: 'auto'
   });
-  window.__intro = intro;
+  window.__panel = panel;
   var status = document.getElementById('status');
-  function setStatus(t) { status.textContent = t; }
-  document.getElementById('play').addEventListener('click', function () {
-    intro.start({ duration: Number(document.getElementById('dur').value) || 5 });
-  });
-  document.getElementById('reduced').addEventListener('click', function () {
+  var toggle = document.getElementById('toggle');
+  var reducedBtn = document.getElementById('reduced');
+  var loopInput = document.getElementById('loop');
+  var loopv = document.getElementById('loopv');
+  function refresh() {
+    var s = panel.getState();
+    toggle.textContent = s.active ? 'Stop loop' : 'Start loop';
+    status.textContent = s.active
+      ? 'Looping · ' + s.phase + ' · ' + s.tl.toFixed(2) + ' s / ' + s.duration + ' s' + (s.reduced ? ' (static reduced-motion frame)' : '')
+      : 'Stopped';
+  }
+  setInterval(refresh, 120);
+  refresh();
+  toggle.addEventListener('click', function () { if (panel.isActive()) panel.stop(); else panel.start(); refresh(); });
+  loopInput.addEventListener('input', function () { loopv.textContent = panel.setLoop(Number(loopInput.value)) + ' s'; });
+  reducedBtn.addEventListener('click', function () {
     reducedMode = reducedMode === 'auto' ? true : reducedMode === true ? false : 'auto';
-    intro.setReducedMotion(reducedMode);
+    panel.setReducedMotion(reducedMode);
     this.textContent = 'Reduced motion: ' + reducedMode;
   });
 })();

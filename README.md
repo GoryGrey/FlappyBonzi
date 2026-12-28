@@ -1,23 +1,21 @@
 # FlappyBonzi
 
-**The world's most annoying desktop assistant is airborne!**
+**The world's most annoying desktop assistant is airborne — on stolen office cables!**
 
 FlappyBonzi is a small, ridiculous browser game that pretends to be a lost 2004
-shareware hit. It is Flappy Bird meets BonziBuddy: flap the original purple
-gorilla through stacks of Windows error dialogs, grab bananas, survive five
+shareware hit. It is Flappy Bird meets BonziBuddy, rebuilt around real pendulum
+cable swinging: Bonzi grabs overhead telephone, Ethernet and USB cables, swings
+under them, lets go at the top of the arc and catches the next dangling plug.
+Swing through stacks of Windows error dialogs, grab bananas, survive five
 increasingly chaotic eras of Windows desktops, and beat your high score.
 Everything — the real extracted BonziBuddy animations, the original TruVoice
-"Sydney" voice lines, the chiptune soundtrack and the graphics — lives in one
-self-contained `index.html`.
+"Sydney" voice lines, the chiptune soundtrack, the cable art and the graphics —
+lives in one self-contained `index.html`.
 
 > 100% more gameplay. 100% less spyware.*
 > *Now with absolutely no toolbars!
 
 **Play online:** https://gorygrey.github.io/FlappyBonzi/
-
-**Demo recording (menu → PLAY → studio intro → gameplay):**
-[demo/studio-intro-demo.mp4](demo/studio-intro-demo.mp4) (11.6 s, 1280×800,
-no audio track).
 
 ---
 
@@ -25,11 +23,27 @@ no audio track).
 
 | Action | Desktop | Mobile |
 | --- | --- | --- |
-| Flap upward | `Space`, `↑`, `W`, `Enter`, or click / tap | Tap the play field |
-| Start / restart | Same as flap, or press the on-screen buttons | Tap **PLAY NOW** / **Try Again** |
+| Let go of the held cable | `Space`, `↑`, `W`, `Enter`, or click / tap the play field | Tap the play field |
+| Grab a cable | Automatic when your free hand reaches a dangling plug; click/tap also grabs inside reach | Tap (inside reach) |
+| Start / restart | Same keys, or the on-screen buttons | Tap **PLAY NOW** / **Try Again** |
 | Mute / unmute | Speaker button (top right) or `M` | Speaker button (top right) |
 
-- Gravity pulls Bonzi down. Every flap gives one upward kick.
+- **Real cable swing.** Gravity pulls Bonzi down. When his hand catches a
+  dangling plug he hangs from that overhead anchor and swings like a pendulum:
+  the cable length and angle follow the anchor and his hand exactly, and he
+  pumps his legs to keep a useful swing amplitude.
+- **Let go with momentum.** A tap or key press lets go. Bonzi keeps the
+  tangential world velocity of the swing, so he flies forward and upward in a
+  real ballistic arc (gravity pulls him back down) until his hand reaches the
+  next dangling plug.
+- **Next reachable cable preview.** Before release the next unused plug gets a
+  pulsing ring: **yellow** while it is not yet in reach, **green + LET GO!**
+  when letting go now would land the grab. The cable from your current anchor
+  to your gripping hand is always drawn, and only a plug that is fully on
+  screen can be grabbed — there are no invisible anchors.
+- **Connectors per era.** Win98 uses coiled beige telephone cords (RJ11) and
+  thick blue Ethernet cables (RJ45); later eras add dark USB cables (USB-A).
+  The wall plates, plugs and cable textures change with the era.
 - Dodge the columns of error dialogs. Each one you pass is **+1 point**.
 - Collect bananas for **+1**. Rare golden bananas are worth **+5**.
 - Speed rises and the gap narrows inside every era, so each new era starts a
@@ -38,62 +52,44 @@ no audio track).
   **Blame Microsoft** starts a short blame-shifting chain, and **Share** builds a
   downloadable score card.
 
-### Studio introduction (Z3R0 D4Y Films)
+### Z3R0 D4Y Films promo panel (permanent, silent, looping)
 
-FlappyBonzi opens with a short animated studio ident, like a publisher
-introduction at the start of a 2000s game. It promotes the Z3R0 D4Y Films
-YouTube channel: https://www.youtube.com/@zerodayfilms88
+The Z3R0 D4Y Films promotion is a **permanent animated panel outside the game
+canvas**, not a timed intro:
 
-The flow is:
-
-```
-Main menu → PLAY NOW → animated Z3R0 D4Y Films intro (5 s) → gameplay
-Game over → Try Again → gameplay immediately (no intro)
-```
-
-- **Never on its own.** The intro does not play when the page loads, during
-  gameplay, after a death, after Try Again, or on any schedule. It plays only
-  when you click/tap **PLAY NOW** (or press Space/Enter) on the main menu.
-  Return to the menu (reload) and press PLAY again to see it again.
+- **Always there.** The panel is visible on the main menu, during gameplay, on
+  pause, on game over and in the score-card dialog. It never blocks the game,
+  never delays **PLAY NOW**, never steals focus or input, and never causes a
+  layout shift. **PLAY NOW** starts the run at once; there is no fullscreen
+  intro overlay and no skip button.
+- **Desktop:** the panel sits alongside the game canvas (about 20 % of the
+  viewport width, capped 200–330 px, 6:5 aspect). The canvas and panel are laid
+  out together by `fit()` before the first frame.
+- **Phones / portrait:** the panel becomes a compact strip (about 24 % of the
+  viewport height, 104–250 px, 6:5 aspect) directly below the game.
 - **Artwork entirely in inline SVG.** A beige CRT monitor with a typing DOS
-  prompt (`C:\>`), a blinking cursor and a dot-matrix green ASCII skull; a
-  vintage keyboard; the pixel **Z3R0 D4Y Films** wordmark; the distressed red
-  **THE INTERNET HAS A DARK HISTORY.** banner; the three category lines; the red
-  YouTube play icon and the glowing green **WATCH ON YOUTUBE.** button. Scanlines,
-  procedural static, analog streaks, RGB channel separation and a CRT vignette
-  run over the top. No raster copy of the reference artwork is embedded.
-- **Timeline (5 s, configurable 3–5 s):** 0–0.5 s CRT power-on (black, electron
-  beam, startup sound); 0.5–1.5 s terminal wakes up (prompt types, cursor
-  blinks, skull draws in, phosphor glow, camera settles); 1.5–2.5 s studio
-  identity (letters glitch into place, banner and headline arrive, category
-  text appears, bass impact); 2.5–5 s completed artwork holds while the YouTube
-  button illuminates and stays clickable. A 0.3 s CRT collapse ends the ident.
+  prompt (`C:\>`), blinking cursor and dot-matrix green ASCII skull; a vintage
+  keyboard; the pixel **Z3R0 D4Y Films** wordmark; the distressed red
+  **THE INTERNET HAS A DARK HISTORY.** banner; the three category lines
+  (`Hackers. Malware.`, `Forgotten software.`, `Internet legends.`); the red
+  YouTube play icon and the glowing green **WATCH ON YOUTUBE.** button.
+  Scanlines, procedural static, analog streaks, RGB channel separation and a
+  CRT vignette sit over the top.
+- **Continuous silent loop.** The CRT builds (power-on → terminal → studio
+  identity), holds the finished artwork with the YouTube button lit, collapses
+  into a bright line and restarts, forever. No audio is generated by the panel.
 - **WATCH ON YOUTUBE** is a real link with a large touch target, hover
-  illumination, press state, visible keyboard focus ring and pointer cursor. It
-  opens https://www.youtube.com/@zerodayfilms88 in a new tab, pauses the
-  countdown while you are away, and resumes when you come back. In a Telegram
-  Mini App it uses `Telegram.WebApp.openLink` when that exists, with the normal
-  link as fallback; the Telegram SDK is never required. The intro never
-  redirects on its own.
-- **SKIP INTRO ›** (top right, or `Esc`) jumps straight into gameplay.
-- **Sound design:** a procedural Web Audio ident (CRT power-on, startup beeps,
-  typing ticks, skull whirr, glitch burst, cinematic bass impact, button chime,
-  faint static bed) scheduled on the audio clock, synced to the visuals,
-  respecting the mute setting, stopped at the end or on skip. The game
-  soundtrack starts only after the ident finishes, so the two never overlap.
-- **Accessibility:** modal dialog role, hidden text with the exact promotional
-  copy for screen readers, full keyboard support (Tab to the button, Enter to
-  open, Esc to skip), and `prefers-reduced-motion` support (glitch, static
-  flicker, RGB pulses, camera drift and CRT collapse are switched off; phases
-  resolve cleanly).
-- **Single-purpose component:** the intro lives in
-  [`studio-intro/studio-intro.js`](studio-intro/studio-intro.js) with a standalone
-  demo at [`studio-intro/index.html`](studio-intro/index.html). The same file is
-  inlined into `index.html` for production. See
+  illumination, press state and visible keyboard focus ring. It opens
+  https://www.youtube.com/@zerodayfilms88 in a new tab. In a Telegram Mini App
+  it uses `Telegram.WebApp.openLink` when available, with the normal link as
+  fallback. The panel never redirects on its own.
+- **Reduced motion:** `prefers-reduced-motion: reduce` renders one complete
+  static hold frame with the button visible and no timeline movement.
+- **Single-purpose component:** the panel lives in
+  [`studio-intro/studio-intro.js`](studio-intro/studio-intro.js) with a
+  standalone demo at [`studio-intro/index.html`](studio-intro/index.html). The
+  same file is inlined into `index.html` for production. See
   [`studio-intro/README.md`](studio-intro/README.md) for the API.
-- **Permanent menu credit:** a small **A Z3R0 D4Y Films Production** link sits
-  at the bottom of the main menu and opens the same channel in a new tab. It is
-  the only other promotion; there are no intro ads, game-over ads or cooldowns.
 
 ### Five eras of Windows
 
@@ -161,22 +157,22 @@ the menu shows how many eras you have unlocked.
 
 ## Features
 
-- One file: `index.html` (~1.4 MB), all art, voice and the studio intro
-  embedded as Base64 / data URIs / inline SVG.
+- One file: `index.html` (~1.4 MB), all art, voice and the promo panel embedded
+  as Base64 / data URIs / inline SVG.
 - Vanilla HTML, CSS and JavaScript. Canvas 2D. No frameworks, no build step to play.
 - Zero backend, zero API calls, zero external requests, zero accounts, free to play.
 - Works offline, on GitHub Pages, and on phones and desktops.
-- 60 FPS time-based physics with fixed sub-steps (stable across tab switches).
-- Auto-pauses when the tab is hidden and resumes on tap.
-- Procedural Web Audio chiptune soundtrack + sound effects, started after the
-  first tap (respects autoplay rules), with a persistent mute setting.
-- Animated Z3R0 D4Y Films studio introduction before gameplay: native inline
-  SVG artwork, cinematic CRT timeline, synchronized procedural audio, an
-  interactive WATCH ON YOUTUBE link and a SKIP INTRO control. All animation
-  loops, timers and audio stop when the intro ends; it costs nothing during
-  gameplay.
-- Five themed eras with unique backgrounds, obstacle dialogs, music cues,
-  level-up ribbons, Bonzi voice lines and era badges.
+- Real pendulum cable-swing physics (fixed 120 Hz sub-steps) with momentum-preserving
+  release and automatic grab of the next dangling plug.
+- Thick high-contrast cable art with recognizable RJ11 telephone, RJ45 Ethernet and
+  USB-A connectors, era-specific cable types, sway, highlights and tension vibration.
+- Live **next reachable cable** preview ring and label before release; anchors are
+  visible overhead plates bolted to a rail and scroll with the world.
+- Permanent, silent, looping Z3R0 D4Y Films promo panel outside the canvas:
+  desktop side panel, mobile strip below the game, clickable WATCH ON YOUTUBE,
+  static under `prefers-reduced-motion`, no input stealing and no layout shift.
+- Five themed eras with unique backgrounds, obstacle dialogs, cable connectors,
+  music cues, level-up ribbons, Bonzi voice lines and era badges.
 - 62 pre-rendered Bonzi voice lines with priority, spacing, anti-repetition and
   matching subtitles.
 - All buttons (menu, mute, pause, game-over, blame chain, score-card modal) are
@@ -217,11 +213,9 @@ FlappyBonzi/
   README.md                  this file
   ASSETS.md                  asset sources, extraction methods, voice details and provenance
   studio-intro/
-    studio-intro.js          reusable Z3R0 D4Y Films intro component (inlined by the build)
+    studio-intro.js          reusable Z3R0 D4Y Films promo panel component (inlined by the build)
     index.html               standalone demo / test page for the component
     README.md                component API and usage
-  demo/
-    studio-intro-demo.mp4    recording of menu → PLAY → intro → gameplay
 ```
 
 Development-only scripts (ACS extraction, sprite packing, voice rendering,
@@ -238,8 +232,15 @@ playtest automation) and intermediate files are kept outside this distribution.
   backdrop recipe. `levelFor(score)` picks the era; `difficulty()` interpolates
   inside it. `maybeLevelUp()` fires only when a scored obstacle pushes the score
   over a threshold.
-- **Physics:** gravity 1780 u/s², flap impulse −505 u/s, max fall 850 u/s,
-  sub-stepped at 120 Hz.
+- **Swing physics:** while attached, Bonzi's hand is a pendulum: `G = 900 u/s²`,
+  swing pump up to 36° amplitude with an energy cap, air damping and a small
+  leg-pump torque; hand position is `anchor + length * (sin θ, cos θ)`, with the
+  cable drawn from the overhead anchor collar to the gripping hand. On release
+  the tangential world velocity `(L·ω·cos θ, −L·ω·sin θ)` becomes the free-flight
+  velocity; gravity pulls the arc down until the hand enters the grab ellipse
+  (`RX = 88`, `RY = 44`) of the next fully visible dangling plug. Anchors follow
+  a smooth path through the upcoming error-dialog gaps and scroll with the world
+  at the game speed. Sub-stepped at 120 Hz.
 - **Collision:** forgiving ellipse-vs-rectangle test (42×48 unit hitbox against
   dialog columns inset by 5 units, 3 units of slack at the gap edge).
 - **Scoring popups:** `gainScore()` doubles the points in golden mode *before*
@@ -250,18 +251,16 @@ playtest automation) and intermediate files are kept outside this distribution.
   dialog pop-in, blame dialog, pause dialog) therefore line up exactly with what
   is on screen. `G.hot` is rebuilt every frame; the score card clears it and
   registers only its own controls plus a full-screen blocker.
-- **Studio intro:** a dedicated `G.state = 'intro'` freezes gameplay (no
-  physics, obstacle or score updates) while the intro overlay is visible. On
-  completion (or skip) the component tears down its animation loop, timers and
-  audio graph, and the game starts the run and its soundtrack. The component
-  (`studio-intro/studio-intro.js`) is dependency-free and reusable: it exposes
-  `start`, `skip`, `stop`, `finish`, `pause`, `resume`, `setDuration(3–5)`,
-  `setLink`, `setAudio`, `setReducedMotion`, `isActive`, `getState`, plus the
-  callbacks `onStart`, `onSkip`, `onComplete`.
+- **Promo panel layout:** `fit()` sizes the canvas and the `#studio-panel` host
+  together inside `#shell` (row on wide screens, column with a compact strip on
+  phones) before the first frame; the component fills its host. The panel runs
+  its own ~30 fps `requestAnimationFrame` loop and is independent from the game
+  state; game frames keep running underneath. `window.__studioPanel` is the live
+  instance (`start`, `stop`, `setLoop`, `setReducedMotion`, `getState`, `linkEl`).
 - **Audio:** music and SFX are synthesized at runtime; voice lines are 22.05 kHz
   mono MP3s (full sentences, trimmed at both ends) decoded with Web Audio at
   boot. A small voice manager handles priorities and gaps. `audioUnlock(hold)`
-  can resume the context for the intro without starting the game music.
+  can resume the context without starting the game music.
 - **Persistence key:** `flappybonzi.v1` in `localStorage`
   (`best`, `muted`, `ach`, `plays`, `bestBananas`, `seenBsod`, `level`).
 
