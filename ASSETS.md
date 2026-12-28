@@ -55,7 +55,7 @@ Suitable poses were located by rendering contact sheets of all 148 animations.
 | --- | --- | --- | --- |
 | Idle / menu | `Idle1_1` | 0–12 | 13-frame idle loop |
 | Menu greeting | `Greet` | 0–10 | waving hello |
-| **Cable swinging** | `Wave` (8, 10, 12, 14, 16, 18, 20, 22) | 8 | *Constructed*: no native cable-swing animation exists. The raised-arm Wave frames read as Bonzi gripping an overhead cable when the sprite is tilted by the pendulum angle. |
+| **Cable swinging** | `Wave` (8, 10, 12, 14, 16, 18, 20, 22) | 8 | *Constructed*: no native cable-swing animation exists. The raised-arm Wave frames read as Bonzi gripping an overhead cable while his tap-impulse arc lifts him. |
 | **Free flight / glide** | `Explain` (0–7) | 8 | Arms spread, also used as the speaking gesture. `MoveDown` (4–7) is used as the falling pose after a missed grab. |
 | **Celebrating on the vine** | `MoveDown` | 4–7 | Bonzi hanging from his vine; shown on game over when you set a new best |
 | **Falling** | `Sad` | 0–7 | tumbling to the ground after a crash |
@@ -156,8 +156,8 @@ phonetically for the engine; the on-screen subtitles show the written text.
   crash, thud, high score, milestone, click, error ding and start arpeggio — all
   synthesized with Web Audio oscillators and filtered noise.
 - **Cables, plugs and anchors:** telephone (RJ11), Ethernet (RJ45) and USB-A
-  cables, plugs, wall plates, rails and the next-cable preview ring are drawn
-  procedurally with Canvas 2D (`drawCableLine`, `drawPlug`, `drawAnchor`).
+  cables, plugs, wall plates and rails are drawn procedurally with Canvas 2D
+  (`drawCableLine`, `drawPlug`, `drawAnchor`).
 - **Error dialogs, IE windows, download boxes, antivirus alerts, Bonzi toolbar,
   taskbar, icons, buttons, clouds, hills, sky, paper notes and logo:** drawn
   procedurally with Canvas 2D (no third-party images or fonts).

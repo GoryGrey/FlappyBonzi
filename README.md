@@ -3,9 +3,9 @@
 **The world's most annoying desktop assistant is airborne — on stolen office cables!**
 
 FlappyBonzi is a small, ridiculous browser game that pretends to be a lost 2004
-shareware hit. It is Flappy Bird meets BonziBuddy, rebuilt around real pendulum
-cable swinging: Bonzi grabs overhead telephone, Ethernet and USB cables, swings
-under them, lets go at the top of the arc and catches the next dangling plug.
+shareware hit. It is Flappy Bird meets BonziBuddy with a cable-swing look: one
+button, one upward impulse per tap, and every tap shows Bonzi grab an overhead
+telephone, Ethernet or USB cable, swing up on it and let go as he coasts down.
 Swing through stacks of Windows error dialogs, grab bananas, survive five
 increasingly chaotic eras of Windows desktops, and beat your high score.
 Everything — the real extracted BonziBuddy animations, the original TruVoice
@@ -23,24 +23,20 @@ lives in one self-contained `index.html`.
 
 | Action | Desktop | Mobile |
 | --- | --- | --- |
-| Let go of the held cable | `Space`, `↑`, `W`, `Enter`, or click / tap the play field | Tap the play field |
-| Grab a cable | Automatic when your free hand reaches a dangling plug; click/tap also grabs inside reach | Tap (inside reach) |
+| Swing / tap to lift | `Space`, `↑`, `W`, `Enter`, or click the play field | Tap the play field |
 | Start / restart | Same keys, or the on-screen buttons | Tap **PLAY NOW** / **Try Again** |
 | Mute / unmute | Speaker button (top right) or `M` | Speaker button (top right) |
 
-- **Real cable swing.** Gravity pulls Bonzi down. When his hand catches a
-  dangling plug he hangs from that overhead anchor and swings like a pendulum:
-  the cable length and angle follow the anchor and his hand exactly, and he
-  pumps his legs to keep a useful swing amplitude.
-- **Let go with momentum.** A tap or key press lets go. Bonzi keeps the
-  tangential world velocity of the swing, so he flies forward and upward in a
-  real ballistic arc (gravity pulls him back down) until his hand reaches the
-  next dangling plug.
-- **Next reachable cable preview.** Before release the next unused plug gets a
-  pulsing ring: **yellow** while it is not yet in reach, **green + LET GO!**
-  when letting go now would land the grab. The cable from your current anchor
-  to your gripping hand is always drawn, and only a plug that is fully on
-  screen can be grabbed — there are no invisible anchors.
+- **One-button FlappyBonzi movement.** The world scrolls forward at a constant
+  speed, gravity pulls Bonzi down, and each individual press or tap gives one
+  immediate upward impulse. Letting go needs no separate action. Holding a key
+  or touch does not repeat. If you stop tapping, Bonzi falls and loses — there
+  is no automatic swing and no passive survival.
+- **Cable-swing presentation.** Every tap shows Bonzi reach up and grip an
+  overhead cable with his hand, arc upward while the cable flexes, then detach
+  cleanly as he starts to coast down. Cable anchors are repositioned overhead
+  when needed, so every valid tap always responds at once, wherever Bonzi is.
+  The cables are visual only: they never move him and never change collision.
 - **Connectors per era.** Win98 uses coiled beige telephone cords (RJ11) and
   thick blue Ethernet cables (RJ45); later eras add dark USB cables (USB-A).
   The wall plates, plugs and cable textures change with the era.
@@ -162,12 +158,13 @@ the menu shows how many eras you have unlocked.
 - Vanilla HTML, CSS and JavaScript. Canvas 2D. No frameworks, no build step to play.
 - Zero backend, zero API calls, zero external requests, zero accounts, free to play.
 - Works offline, on GitHub Pages, and on phones and desktops.
-- Real pendulum cable-swing physics (fixed 120 Hz sub-steps) with momentum-preserving
-  release and automatic grab of the next dangling plug.
+- Classic one-button FlappyBonzi movement (constant forward scroll, gravity,
+  one upward impulse per Space press or tap, fixed 120 Hz sub-steps), identical
+  to the pre-cable build.
 - Thick high-contrast cable art with recognizable RJ11 telephone, RJ45 Ethernet and
   USB-A connectors, era-specific cable types, sway, highlights and tension vibration.
-- Live **next reachable cable** preview ring and label before release; anchors are
-  visible overhead plates bolted to a rail and scroll with the world.
+- Cable-swing animation on every tap: grip, flex, upward arc and clean detach.
+  Anchors are visible overhead plates bolted to a rail and scroll with the world.
 - Permanent, silent, looping Z3R0 D4Y Films promo panel outside the canvas:
   desktop side panel, mobile strip below the game, clickable WATCH ON YOUTUBE,
   static under `prefers-reduced-motion`, no input stealing and no layout shift.
@@ -232,15 +229,18 @@ playtest automation) and intermediate files are kept outside this distribution.
   backdrop recipe. `levelFor(score)` picks the era; `difficulty()` interpolates
   inside it. `maybeLevelUp()` fires only when a scored obstacle pushes the score
   over a threshold.
-- **Swing physics:** while attached, Bonzi's hand is a pendulum: `G = 900 u/s²`,
-  swing pump up to 36° amplitude with an energy cap, air damping and a small
-  leg-pump torque; hand position is `anchor + length * (sin θ, cos θ)`, with the
-  cable drawn from the overhead anchor collar to the gripping hand. On release
-  the tangential world velocity `(L·ω·cos θ, −L·ω·sin θ)` becomes the free-flight
-  velocity; gravity pulls the arc down until the hand enters the grab ellipse
-  (`RX = 88`, `RY = 44`) of the next fully visible dangling plug. Anchors follow
-  a smooth path through the upcoming error-dialog gaps and scroll with the world
-  at the game speed. Sub-stepped at 120 Hz.
+- **Movement physics:** `GRAV = 1780`, `FLAP_V = -505`, `MAX_FALL = 850`.
+  `stepPlay()` adds gravity, clamps at the ceiling and moves obstacles and
+  bananas at the era's scroll speed; `flap()` sets the vertical speed to
+  `FLAP_V` once per valid input. The resulting trajectory is identical to the
+  pre-cable FlappyBonzi build (verified in `dev/test/swing.mjs`).
+- **Cable presentation:** `flap()` also calls `syncHand()` and `pickSwingAnchor()`
+  to grip the nearest idle on-screen overhead anchor (or reposition one overhead
+  at once). The cable is drawn from the anchor collar to the hand with tension
+  vibration, and `detachCable()` releases it after `SW.DUR = 0.30 s` so it snaps
+  back to dangling while Bonzi coasts. `drawCables()` only draws: it never writes
+  player position or collision state. Idle anchors hang near the upcoming gap
+  path and scroll with the world.
 - **Collision:** forgiving ellipse-vs-rectangle test (42×48 unit hitbox against
   dialog columns inset by 5 units, 3 units of slack at the gap edge).
 - **Scoring popups:** `gainScore()` doubles the points in golden mode *before*

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1657cc">
 <title>FlappyBonzi - The world's most annoying desktop assistant is airborne!</title>
-<meta name="description" content="FlappyBonzi: the lost 2004 browser classic. Help BonziBuddy swing from overhead cables, dodge error dialogs, collect bananas and beat your high score. 100% more gameplay. 100% less spyware.">
+<meta name="description" content="FlappyBonzi: the lost 2004 browser classic. Tap to swing BonziBuddy from overhead cables, dodge error dialogs, collect bananas and beat your high score. 100% more gameplay. 100% less spyware.">
 <meta property="og:title" content="FlappyBonzi">
 <meta property="og:description" content="The world's most annoying desktop assistant is airborne! 100% more gameplay. 100% less spyware.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231657cc'/%3E%3Cpath d='M9 18c2-6 8-9 14-8-1 6-5 10-11 10-2 0-3-1-3-2z' fill='%23ffe23a' stroke='%232a1a00' stroke-width='1.6'/%3E%3C/svg%3E">
@@ -311,8 +311,9 @@ const G = {
     x: 110, y: 300, vy: 0, rot: 0, anim: 'glide', fi: 0, ft: 0,
     hx: 110, hy: 250, wvx: 0, wvy: 0, attached: false, anchor: null,
     th: 0, om: 0, len: 0, grabs: 0, releases: 0, grabCool: 0,
+    flaps: 0, swing: null, cable: null,
   },
-  anchors: [], anchorSeq: 0, preview: null, releaseFx: [], releaseLog: [],
+  anchors: [], anchorSeq: 0, preview: null, releaseFx: [], releaseLog: [], flapLog: [],
   pipes: [], fruits: [], parts: [], floats: [],
   nextPipeX: 0, nextPipeGap: 0, gapH: 204, pipeSeq: 0,
   hot: [], hover: null, pressed: null,
@@ -1796,24 +1797,20 @@ function drawAnchor(c, a, o) {
 const PSCALE = 0.98, PRX = 21, PRY = 24;
 
 /* ----------------------------------------------------------------------------
-   Cable-swing physics
-   Bonzi hangs from a taut cable that runs from an overhead connector anchor to
-   his gripping hand. While attached he is a real pendulum: theta'' = -(g/L)sin
-   theta - damping + pump, around the anchor, which scrolls with the world.
-   Releasing keeps the hand's tangential world velocity, so the swing momentum
-   carries him to the next cable. Nothing is ever attached to an invisible
-   anchor: a grab only succeeds at a dangling plug that is drawn on screen.
+   FlappyBonzi movement + cable-swing presentation
+   Movement is the classic one-button model: the world scrolls forward at a
+   constant speed, gravity pulls Bonzi down, and every Space press or screen
+   tap sets one immediate upward impulse. Nothing lifts or saves him without
+   input. The cables are presentation only: each tap grips a visible overhead
+   cable with his hand, he arcs up on it, and it detaches cleanly as he starts
+   to coast down. Cable code never moves Bonzi or changes collision geometry.
    -------------------------------------------------------------------------- */
+const GRAV = 1780, FLAP_V = -505, MAX_FALL = 850;
 const SW = {
-  G: 900, MAX_FALL: 950,
-  HAND: 54,                 /* gripping hand offset above the body centre */
-  RX: 88, RY: 44,           /* elliptical grab reach around a dangling plug */
-  GRAB: 0.88,               /* fraction of the reach needed for a grab */
-  AMP: 36 * Math.PI / 180,  /* swing amplitude Bonzi pumps up while attached */
-  PUMP: 10.0, DAMP: 0.12,   /* pumping torque / air damping */
-  CYCLE: 0.66,              /* anchor spacing = cruise speed * CYCLE */
-  PATH_OFF: -46,            /* plug centre relative to the upcoming gap centre */
-  COOL: 0.12,               /* seconds after release before the next grab */
+  HAND_UP: 32, HAND_SIDE: 8, /* gripping hand offset in body space */
+  DUR: 0.30,                 /* seconds the cable stays gripped after a tap */
+  PATH_OFF: -54,             /* dangling plug relative to the upcoming gap */
+  MIN_LEN: 70, MAX_LEN: 520,
 };
 /* Connector kinds present in each era (telephone RJ11, Ethernet RJ45, USB-A). */
 const CABLE_TABLE = [
@@ -1836,15 +1833,8 @@ function difficulty() {
 }
 function playerHomeX() { return clamp(W * 0.3, 86, 172); }
 
-/* Body centre from the gripping hand and the body tilt. */
-function syncBody(p) {
-  p.x = p.hx - SW.HAND * Math.sin(p.rot);
-  p.y = p.hy + SW.HAND * Math.cos(p.rot);
-  p.vy = p.wvy;
-}
-
-/* Gap centre the scrolling world follows at screen x (interpolated across the
-   error-dialog columns, so dangling plugs lead Bonzi through the gaps). */
+/* Gap centre the scrolling world follows at screen x; used only to hang the
+   decorative idle cables near the path Bonzi is about to fly. */
 function pathGapY(x) {
   const ps = G.pipes;
   if (!ps || !ps.length) return H * 0.44;
@@ -1858,7 +1848,11 @@ function pathGapY(x) {
   }
   return ps[ps.length - 1].gapY;
 }
-function nextGapFor() { return Math.max(70, G.speed * SW.CYCLE * (0.9 + Math.random() * 0.2)); }
+function nextAnchorGap() { return clamp(G.speed * 0.62, 112, 188); }
+function anchorTargetLen(x, y) {
+  const target = pathGapY(x) + SW.PATH_OFF + (Math.random() * 2 - 1) * 8;
+  return clamp(target - y, SW.MIN_LEN, Math.min(SW.MAX_LEN, GY - 70 - y));
+}
 function cableKindFor(li) {
   const table = CABLE_TABLE[clamp(li | 0, 0, CABLE_TABLE.length - 1)];
   let total = 0;
@@ -1868,151 +1862,111 @@ function cableKindFor(li) {
   return kind;
 }
 
-/* Spawn an overhead anchor with a dangling cable. The plug hangs at the exact
-   physics/grab point (x, y + len). */
+/* Spawn an overhead anchor with a dangling decorative cable. */
 function spawnAnchor(x) {
   const li = levelFor(G.score);
-  const y = 26 + Math.random() * 14;
-  const target = pathGapY(x) + SW.PATH_OFF + (Math.random() * 2 - 1) * 6;
-  const len = clamp(target - y, 110, 480);
+  const y = 24 + Math.random() * 12;
   const a = {
-    id: G.anchorSeq++, x, y, len, kind: cableKindFor(li), era: li,
-    state: 'idle', used: false, seed: Math.random() * TAU, relT: 0, relDur: 0.36,
-    nextGap: nextGapFor(),
+    id: G.anchorSeq++, x, y, len: anchorTargetLen(x, y), kind: cableKindFor(li), era: li,
+    state: 'idle', used: false, seed: Math.random() * TAU, relT: 0, relDur: 0.32,
+    relFrom: 0, relLen: 90, gap: nextAnchorGap(),
   };
   G.anchors.push(a);
   return a;
 }
 
-/* Nearest unused dangling plug inside the grab ellipse. */
-function grabCandidate(hx, hy, frac) {
+/* Gripping hand position, derived from the body. It is visual only. */
+function syncHand(p) {
+  const s = Math.sin(p.rot), c = Math.cos(p.rot);
+  p.hx = p.x + SW.HAND_UP * s + SW.HAND_SIDE * c;
+  p.hy = p.y - SW.HAND_UP * c + SW.HAND_SIDE * s;
+}
+
+/* Pick an on-screen overhead cable for this tap. Any idle anchor at or ahead
+   of Bonzi works wherever he is; if none is on screen, an anchor is moved
+   overhead at once so a valid tap always grips a visible cable immediately. */
+function pickSwingAnchor(p) {
   let best = null, bd = 1e9;
-  const f = frac || SW.GRAB;
+  const lo = Math.max(8, p.hx - 30), hi = W - 30;
   for (const a of G.anchors) {
-    if (a.used || a.state !== 'idle') continue;
-    /* only a plug that is fully on screen can be grabbed: no invisible anchors */
-    if (a.x < 14 || a.x > W - 30) continue;
-    const py = a.y + a.len;
-    if (py < a.y + 60) continue;
-    const d = Math.hypot((hx - a.x) / SW.RX, (hy - py) / SW.RY);
-    if (d <= f && d < bd) { bd = d; best = a; }
+    if (a.state !== 'idle' || a.used) continue;
+    if (a.x < lo || a.x > hi) continue;
+    const d = Math.abs(a.x - (p.hx + 34));
+    if (d < bd) { bd = d; best = a; }
   }
-  return best;
+  if (best) return best;
+  let recyc = null;
+  for (const a of G.anchors) {
+    if (a.state === 'held') continue;
+    if (a.x < lo || a.x > hi || a.state === 'released') { recyc = a; break; }
+  }
+  if (!recyc) recyc = spawnAnchor(clamp(p.x + 46, 24, W - 52));
+  recyc.x = clamp(p.x + 46, 24, W - 52);
+  recyc.y = 24 + Math.random() * 12;
+  recyc.len = anchorTargetLen(recyc.x, recyc.y);
+  recyc.era = levelFor(G.score);
+  recyc.kind = cableKindFor(recyc.era);
+  recyc.state = 'idle'; recyc.used = false; recyc.relT = 0;
+  return recyc;
 }
 
-/* Ballistic prediction of where the hand would grab anchor B if released now
-   (or if already free). Used for the "next reachable cable" preview. */
-function predictReach(B, handX, handY, wvx, wvy) {
-  const h = 1 / 60, sp = G.speed;
-  let x = handX + G.scroll, y = handY, vx = wvx, vy = wvy;
-  const twx = B.x + G.scroll, twy = B.y + B.len;
-  for (let t = 0; t <= 1.05; t += h) {
-    if (t > 0.04 && Math.hypot((x - twx) / SW.RX, (y - twy) / SW.RY) <= SW.GRAB) {
-      return { ok: true, gx: x - (G.scroll + sp * t), gy: y, t };
-    }
-    vy = Math.min(SW.MAX_FALL, vy + SW.G * h);
-    x += vx * h; y += vy * h;
-    if (y > GY + 100 || y < -80) break;
-  }
-  return { ok: false, gx: 0, gy: 0, t: 0 };
+/* Visual grip: the cable goes from the anchor to the hand for a short swing. */
+function grabCable(p, a) {
+  if (!a) return;
+  a.state = 'held'; a.used = true; a.relT = 0;
+  p.cable = a;
+  p.swing = { anchor: a, t: 0, dur: SW.DUR };
+  p.grabs++;
+  burst(p.hx, p.hy, 4, cableColors(a.kind), 95);
 }
 
-/* Decide which cable is the "next reachable" one and how bright to show it.
-   'ready' means: let go now and the momentum arc lands on that plug, inside
-   the comfortable play column. */
-function computePreview(p) {
-  if (G.state !== 'play') { G.preview = null; return; }
-  if (p.attached && p.anchor) {
-    let B = null;
-    for (const a of G.anchors) { if (!a.used && a.x > p.anchor.x + 20) { B = a; break; } }
-    if (!B) { G.preview = null; return; }
-    const wvx = p.len * p.om * Math.cos(p.th), wvy = -p.len * p.om * Math.sin(p.th);
-    const pg = predictReach(B, p.hx, p.hy, wvx, wvy);
-    const ready = pg.ok && B.x <= W - 34 && (pg.gx <= playerHomeX() + 50 || p.anchor.x < 45);
-    G.preview = { anchor: B, state: ready ? 'ready' : 'preview', gx: pg.gx, gy: pg.gy };
-  } else {
-    const cand = p.grabCool <= 0 ? grabCandidate(p.hx, p.hy, SW.GRAB) : null;
-    if (cand) { G.preview = { anchor: cand, state: 'grab', gx: p.hx, gy: p.hy }; return; }
-    let B = null;
-    for (const a of G.anchors) { if (!a.used && a.x > p.hx - 24) { B = a; break; } }
-    G.preview = B ? { anchor: B, state: 'preview', gx: 0, gy: 0 } : null;
-  }
+/* Visual detach: the cable lets go of the hand and snaps back to dangle. */
+function detachCable(p, mode) {
+  const sw = p.swing, a = sw && sw.anchor;
+  if (!sw || !a) return;
+  const d = Math.max(SW.MIN_LEN, Math.hypot(p.hx - a.x, p.hy - a.y));
+  a.state = 'released'; a.used = true; a.relT = 0;
+  a.relFrom = d;
+  a.relLen = clamp(d * 0.55, SW.MIN_LEN, SW.MAX_LEN);
+  G.releaseFx.push({ wx: p.hx + G.scroll, y: p.hy, t: 0, dur: 0.32, kind: a.kind });
+  G.releaseLog.push({ t: +G.runT.toFixed(3), id: a.id, kind: a.kind, mode, hand: { x: +p.hx.toFixed(1), y: +p.hy.toFixed(1) }, vy: +p.vy.toFixed(1), dist: +d.toFixed(1) });
+  if (G.releaseLog.length > 24) G.releaseLog.shift();
+  p.swing = null; p.cable = null; p.releases++;
+  burst(p.hx, p.hy, 5, cableColors(a.kind), 120);
 }
 
 function swingInfo() {
-  const p = G.player, a = p.anchor, pv = G.preview;
+  const p = G.player, a = p.swing ? p.swing.anchor : null;
+  const dist = a ? Math.hypot(p.hx - a.x, p.hy - a.y) : 0;
   return {
-    state: G.state, attached: !!p.attached,
+    state: G.state, attached: !!p.swing,
     anchorId: a ? a.id : null, cableKind: a ? a.kind : null,
     hand: { x: +p.hx.toFixed(1), y: +p.hy.toFixed(1) },
     body: { x: +p.x.toFixed(1), y: +p.y.toFixed(1) },
-    angle: +(p.th * 57.2958).toFixed(2), omega: +p.om.toFixed(3), len: +p.len.toFixed(1),
-    wvx: +p.wvx.toFixed(1), wvy: +p.wvy.toFixed(1),
-    grabs: p.grabs, releases: p.releases,
-    preview: pv ? { state: pv.state, anchorId: pv.anchor ? pv.anchor.id : null, gx: +(pv.gx || 0).toFixed(1) } : null,
+    bodyVy: +p.vy.toFixed(1),
+    len: +dist.toFixed(1), swingT: p.swing ? +p.swing.t.toFixed(3) : 0, swingDur: SW.DUR,
+    wvx: 0, wvy: +p.vy.toFixed(1),
+    grabs: p.grabs, releases: p.releases, flaps: p.flaps || 0,
+    preview: null,
   };
 }
 
-/* Attach the gripping hand to the dangling plug with real momentum capture. */
-function grabAnchor(a) {
-  const p = G.player;
-  if (p.attached || !a || a.used) return;
-  const dx = p.hx - a.x, dy = p.hy - a.y;
-  if (dy <= 4) return; /* an anchor is never grabbed from above */
-  a.used = true; a.state = 'held';
-  const L = Math.hypot(dx, dy);
-  p.attached = true; p.anchor = a;
-  p.len = clamp(L, 70, 640);
-  p.th = Math.atan2(dx, dy);
-  const vt = p.wvx * Math.cos(p.th) - p.wvy * Math.sin(p.th);
-  p.om = clamp(vt / p.len, -3.4, 3.4);
-  /* energy management on grab: keep the captured momentum, but top a weak
-     capture up to a usable swing and cap a wild one so it is never absurd */
-  const gL = SW.G / p.len, Et = gL * (1 - Math.cos(SW.AMP));
-  const pot = gL * (1 - Math.cos(p.th));
-  const E = 0.5 * p.om * p.om + pot;
-  if (E > Et * 1.8) {
-    p.om = (p.om >= 0 ? 1 : -1) * Math.sqrt(Math.max(0, Et * 1.8 - pot) * 2);
-  } else if (E < Et * 0.82) {
-    const dir = (vt < -30) ? -1 : 1;
-    p.om = dir * Math.sqrt(Math.max(0, Et * 0.82 - pot) * 2);
-  }
-  p.grabs++; p.grabCool = 0;
-  p.anim = 'flap'; p.fi = 0; p.ft = 0;
-  const hx = a.x + p.len * Math.sin(p.th), hy = a.y + p.len * Math.cos(p.th);
-  burst(hx, hy, 5, cableColors(a.kind), 110);
-  sfx('grab');
-}
-
-/* Let go: detach the hand and keep the pendulum's tangential momentum. */
-function releaseAnchor() {
-  const p = G.player, a = p.anchor;
-  if (!p.attached || !a) return;
-  a.used = true; a.state = 'released'; a.relT = 0;
-  p.attached = false; p.anchor = null; p.releases++;
-  p.wvx = p.len * p.om * Math.cos(p.th);
-  p.wvy = -p.len * p.om * Math.sin(p.th);
-  p.vy = p.wvy;
-  /* record the release so tests (and slow-motion debugging) can verify that the
-     tangential pendulum momentum is handed to the free flight unchanged */
-  G.releaseLog.push({ t: +G.runT.toFixed(3), id: a.id, kind: a.kind, wvx: +p.wvx.toFixed(2), wvy: +p.wvy.toFixed(2), om: +p.om.toFixed(3), th: +p.th.toFixed(4), len: +p.len.toFixed(1), hand: { x: +p.hx.toFixed(1), y: +p.hy.toFixed(1) } });
-  if (G.releaseLog.length > 24) G.releaseLog.shift();
-  p.grabCool = SW.COOL;
-  p.anim = p.wvy < 80 ? 'glide' : 'fall'; p.fi = 0; p.ft = 0;
-  G.releaseFx.push({ wx: p.hx + G.scroll, y: p.hy, t: 0, dur: 0.4, kind: a.kind });
-  burst(p.hx, p.hy, 8, cableColors(a.kind), 170);
-  sfx('release');
-  G.preview = null;
-}
-
-/* One tap: release a held cable, or grab a reachable plug while free. */
-function swingTap() {
+/* One tap = one upward impulse + one visible grab on an overhead cable. */
+function flap() {
   const p = G.player;
   if (G.state !== 'play') return;
-  if (p.attached) { releaseAnchor(); return; }
-  const c = grabCandidate(p.hx, p.hy, 1.0);
-  if (c) grabAnchor(c);
-  else sfx('click');
+  p.vy = FLAP_V; p.flaps++; p.rot = Math.min(p.rot, -0.32);
+  p.anim = 'flap'; p.fi = 0; p.ft = 0;
+  G.flapLog.push({ t: +G.runT.toFixed(3), y: +p.y.toFixed(1), vy: p.vy, n: p.flaps });
+  if (G.flapLog.length > 48) G.flapLog.shift();
+  syncHand(p);
+  if (p.swing) detachCable(p, 'retap');
+  grabCable(p, pickSwingAnchor(p));
+  sfx('flap');
+  for (let i = 0; i < 3; i++) {
+    G.parts.push({ x: p.x - 16 + rand(-4, 4), y: p.y + 14 + rand(-6, 6), vx: -G.speed * 0.6 - rand(10, 50), vy: rand(20, 80), g: 0, life: 0, max: rand(0.2, 0.4), size: randInt(2, 3), color: pick(['#ffffff', '#e6d2ff', '#c79bf5']), spin: 0, rot: 0 });
+  }
+  if (G.hintT > 0) G.hintT = Math.min(G.hintT, 0.6);
 }
 
 /* ----------------------------------------------------------------------------
@@ -2031,21 +1985,17 @@ function resetRun() {
   G.eggTimer = rand(9, 14); G.lastEgg = ''; G.blameIdx = 0;
   G.toasts = []; G.bubble = null; G.startedAt = G.t;
   G.anchors = []; G.anchorSeq = 0; G.releaseFx = []; G.preview = null;
+  G.releaseLog = []; G.flapLog = [];
   p.attached = false; p.anchor = null; p.th = 0; p.om = 0; p.len = 0;
-  p.grabs = 0; p.releases = 0; p.grabCool = 0; p.rot = 0.14;
+  p.grabs = 0; p.releases = 0; p.grabCool = 0;
+  p.flaps = 0; p.swing = null; p.cable = null;
+  p.x = playerHomeX(); p.y = H * 0.42; p.vy = -320; p.rot = -0.25; p.anim = 'flap'; p.fi = 0; p.ft = 0;
+  syncHand(p);
   G.speed = difficulty().speed;
   spawnPipe(W + 30);
-  /* the first cable is right in front of Bonzi; the next ones are already visible */
-  spawnAnchor(playerHomeX() + 58);
-  for (;;) {
-    const la = G.anchors[G.anchors.length - 1];
-    if (la.x + la.nextGap > W + 100) break;
-    spawnAnchor(la.x + la.nextGap);
-  }
-  p.hx = playerHomeX() - 8; p.hy = 176;
-  p.wvx = G.speed + 42; p.wvy = 150;
-  p.anim = 'fall'; p.fi = 0; p.ft = 0;
-  syncBody(p);
+  /* decorative dangling cables fill the screen ahead of Bonzi */
+  let ax = Math.max(24, playerHomeX() - 90);
+  while (ax < W + 120) { const a = spawnAnchor(ax); ax += a.gap; }
 }
 
 function startGame() {
@@ -2221,18 +2171,22 @@ function stepPlay(dt) {
   G.speed = diff.speed;
   G.scroll += G.speed * dt;
 
-  /* anchors are part of the scrolling world */
+  /* decorative cables scroll with the world; released ones spring back to idle */
   for (const a of G.anchors) {
     a.x -= G.speed * dt;
-    if (a.state === 'released') a.relT += dt;
+    if (a.state === 'released') {
+      a.relT += dt;
+      if (a.relT >= a.relDur) { a.state = 'idle'; a.used = false; a.relT = 0; a.len = a.relLen; }
+    }
   }
   for (;;) {
     const last = G.anchors[G.anchors.length - 1];
-    if (!last || last.x + last.nextGap > W + 100) break;
-    spawnAnchor(last.x + last.nextGap);
+    if (!last) { spawnAnchor(W + 60); continue; }
+    if (last.x + last.gap > W + 120) break;
+    spawnAnchor(last.x + last.gap);
   }
   for (let i = G.anchors.length - 1; i >= 0; i--) {
-    if (G.anchors[i].x < -170 && G.anchors[i] !== p.anchor) G.anchors.splice(i, 1);
+    if (G.anchors[i].x < -80 && G.anchors[i] !== p.cable) G.anchors.splice(i, 1);
   }
   for (let i = G.releaseFx.length - 1; i >= 0; i--) {
     G.releaseFx[i].t += dt;
@@ -2240,61 +2194,28 @@ function stepPlay(dt) {
   }
   if (p.grabCool > 0) p.grabCool = Math.max(0, p.grabCool - dt);
 
-  computePreview(p);
+  /* player physics: classic FlappyBonzi gravity + tap impulses only */
+  p.vy = Math.min(MAX_FALL, p.vy + GRAV * dt);
+  p.y += p.vy * dt;
+  if (p.y < 18) { p.y = 18; if (p.vy < 0) p.vy = 0; }
+  const targetRot = p.vy < 0 ? -0.36 : clamp(p.vy / 760, 0, 1.08);
+  p.rot += (targetRot - p.rot) * Math.min(1, dt * (p.vy < 0 ? 16 : 8));
+  syncHand(p);
 
-  /* player physics: real pendulum while attached, ballistic free flight after */
-  if (p.attached && p.anchor) {
-    const a = p.anchor;
-    const gL = SW.G / p.len;
-    const Et = gL * (1 - Math.cos(SW.AMP));
-    const E = 0.5 * p.om * p.om + gL * (1 - Math.cos(p.th));
-    let pump = 0;
-    if (E < Et) {
-      /* Bonzi pumps his legs to keep a useful swing amplitude */
-      const dir = p.om > 0.05 ? 1 : p.om < -0.05 ? -1 : (p.th >= 0 ? -1 : 1);
-      pump = dir * SW.PUMP * gL * 0.5;
-    }
-    p.om += (-gL * Math.sin(p.th) - SW.DAMP * p.om + pump) * dt;
-    p.th += p.om * dt;
-    const E2 = 0.5 * p.om * p.om + gL * (1 - Math.cos(p.th));
-    if (E2 > Et * 1.02) {
-      const room = Math.max(0, Et * 1.02 - gL * (1 - Math.cos(p.th)));
-      p.om = (p.om >= 0 ? 1 : -1) * Math.sqrt(room * 2);
-    }
-    p.hx = a.x + p.len * Math.sin(p.th);
-    p.hy = a.y + p.len * Math.cos(p.th);
-    p.wvx = p.len * p.om * Math.cos(p.th);
-    p.wvy = -p.len * p.om * Math.sin(p.th);
-    const targetRot = -p.th * 0.55;
-    p.rot += (targetRot - p.rot) * Math.min(1, dt * 14);
-    syncBody(p);
-    p.ft += dt * 1000;
+  /* animation */
+  p.ft += dt * 1000;
+  if (p.vy < 130) {
     if (p.anim !== 'flap') { p.anim = 'flap'; p.fi = 0; p.ft = 0; }
-    while (p.ft >= 160) { p.ft -= 160; p.fi++; }
-    /* a cable that reaches the left edge lets go while its anchor is still visible */
-    if (a.x < 14) releaseAnchor();
+    while (p.ft >= 68) { p.ft -= 68; p.fi++; }
   } else {
-    /* free flight: world velocity keeps the momentum from the release */
-    p.wvy = Math.min(SW.MAX_FALL, p.wvy + SW.G * dt);
-    p.hx += (p.wvx - G.speed) * dt;
-    p.hy += p.wvy * dt;
-    if (p.hy < 12) { p.hy = 12; if (p.wvy < 0) p.wvy = 0; }
-    const targetRot = clamp(p.wvy / 700, -0.6, 1.0);
-    p.rot += (targetRot - p.rot) * Math.min(1, dt * 9);
-    p.vy = p.wvy;
-    syncBody(p);
-    /* reaching the next dangling plug grabs it automatically: no invisible anchors */
-    if (p.grabCool <= 0) {
-      const cand = grabCandidate(p.hx, p.hy, SW.GRAB);
-      if (cand) grabAnchor(cand);
-    }
-    if (!p.attached) {
-      p.ft += dt * 1000;
-      const want = p.wvy < 60 ? 'glide' : 'fall';
-      if (p.anim !== want) { p.anim = want; p.fi = 0; p.ft = 0; }
-      const fd = want === 'glide' ? 130 : 95;
-      while (p.ft >= fd) { p.ft -= fd; p.fi++; }
-    }
+    if (p.anim !== 'glide') { p.anim = 'glide'; p.fi = 0; p.ft = 0; }
+    while (p.ft >= 130) { p.ft -= 130; p.fi++; }
+  }
+
+  /* cable presentation: flex while swinging, then detach as he coasts down */
+  if (p.swing) {
+    p.swing.t += dt;
+    if (p.swing.t >= p.swing.dur) detachCable(p, 'coast');
   }
 
   /* obstacles */
@@ -2332,7 +2253,7 @@ function stepPlay(dt) {
   const last = G.pipes[G.pipes.length - 1];
   /* keep one error-dialog column queued ahead so new anchors can follow its gap */
   if (!last) spawnPipe(W + 40);
-  else if (last.x <= W + 50) spawnPipe(last.x + last.spacing);
+  else if (last.x <= W - last.spacing) spawnPipe(last.x + last.spacing);
 
   /* fruits */
   for (let i = G.fruits.length - 1; i >= 0; i--) {
@@ -2369,8 +2290,7 @@ function stepPlay(dt) {
     }
   }
   /* collision: taskbar (ground) */
-  if (y1 >= GY - 1) { p.y = GY - PRY - 1; syncHandFromBody(p); die('ground'); return; }
-  if (p.x < -46 || p.hx > W + 64) { die('edge'); return; }
+  if (y1 >= GY - 1) { p.y = GY - PRY - 1; syncHand(p); die('ground'); return; }
 
   /* eggs timers */
   G.eggTimer -= dt;
@@ -2395,13 +2315,6 @@ function stepPlay(dt) {
   if (G.runT - G.lastChatter > 10 && Math.random() < dt * 0.16) {
     if (speak(pickLine(CHATTER), { prio: 0 })) G.lastChatter = G.runT;
   }
-  computePreview(p);
-}
-
-/* If the body is clamped (ground death) move the hand and cable anchor point too. */
-function syncHandFromBody(p) {
-  p.hx = p.x + SW.HAND * Math.sin(p.rot);
-  p.hy = p.y - SW.HAND * Math.cos(p.rot);
 }
 
 function ellipseRect(px, py, rx, ry, x0, y0, x1, y1) {
@@ -2415,18 +2328,13 @@ function ellipseRect(px, py, rx, ry, x0, y0, x1, y1) {
    -------------------------------------------------------------------------- */
 function die(reason) {
   const p = G.player;
-  if (p.attached && p.anchor) {
-    const a = p.anchor;
-    a.used = true; a.state = 'released'; a.relT = 0;
-    G.releaseFx.push({ wx: p.hx + G.scroll, y: p.hy, t: 0, dur: 0.4, kind: a.kind });
-    p.attached = false; p.anchor = null;
-  }
+  if (p.swing) detachCable(p, 'die');
   G.preview = null;
   G.reason = reason; G.state = 'dying'; G.deathT = 0; G.groundHit = reason === 'ground';
   G.flash = 0.1;
   p.anim = 'shock'; p.fi = 0; p.ft = 0;
   if (reason === 'ground') {
-    p.y = GY - PRY; syncHandFromBody(p); p.vy = 0; p.rot = 0.2;
+    p.y = GY - PRY; syncHand(p); p.vy = 0; p.rot = 0.2;
     sfx('thud');
     burst(p.x, GY - 4, 10, ['#cfe6ff', '#9bdc63', '#ffffff'], 140);
     G.deathT = 0.25;
@@ -2445,7 +2353,7 @@ function stepDying(dt) {
   const p = G.player;
   G.flash = Math.max(0, G.flash - dt);
   if (!G.groundHit) {
-    p.vy = Math.min(SW.MAX_FALL, p.vy + SW.G * 1.05 * dt);
+    p.vy = Math.min(MAX_FALL, p.vy + GRAV * 1.05 * dt);
     p.y += p.vy * dt;
     p.rot = Math.min(1.45, p.rot + dt * 4.2);
     p.ft += dt * 1000;
@@ -2620,11 +2528,11 @@ function drawPlayerEntity(c) {
   if (name === 'fall' && G.eggs.shades > 0) name = 'flapshades';
   const flash = G.flash > 0 && Math.floor(G.t * 40) % 2 === 0;
   drawSprite(c, name, p.fi, p.x, p.y, PSCALE, p.rot, flash ? 0.55 : 1);
-  /* the connector plug sits in his gripping hand at the end of the taut cable */
-  if (p.attached && p.anchor) {
-    const a = p.anchor;
+  /* the connector plug sits in his gripping hand at the end of the cable */
+  if (p.swing && p.cable) {
+    const a = p.cable;
     const ang = Math.atan2(p.hy - a.y, p.hx - a.x);
-    drawPlug(c, p.hx, p.hy, ang, a.kind, { held: true, scale: 1.12, tension: Math.min(1.4, Math.abs(p.om) * 0.45) });
+    drawPlug(c, p.hx, p.hy, ang, a.kind, { held: true, scale: 1.12 });
     /* bright grip glint so the holding hand reads clearly */
     c.save();
     c.strokeStyle = 'rgba(255,248,180,0.9)'; c.lineWidth = 2;
@@ -2718,7 +2626,7 @@ function drawHud(c) {
   if (G.state === 'play' && G.hintT > 0 && G.runT < 2.6) {
     const a = clamp(G.hintT / 0.6, 0, 1);
     c.save(); c.globalAlpha = a;
-    const hint = p.attached ? 'TAP or press SPACE to let go!' : 'Grab the cable!';
+    const hint = 'TAP / SPACE TO SWING';
     drawText(c, hint, W / 2, GY - 64, { font: 'bold 15px ' + UI_FONT, fill: '#ffffff', stroke: '#16265e', sw: 5, sx: 2, sy: 2 });
     c.restore();
   }
@@ -2843,63 +2751,33 @@ function drawLevelFx(c) {
   c.restore();
 }
 
-/* Every cable in the scene is drawn from its real overhead anchor to either
-   Bonzi's gripping hand (held, taut), a retracting released end, or the exact
-   dangling plug point used by the grab physics. The next reachable cable gets
-   a pulsing ring and label before release. */
+/* Cables are pure presentation. Each visible overhead anchor draws either its
+   dangling plug, the cable gripped by Bonzi's hand (flexing during the swing),
+   or a released cable snapping back to its dangling length. There are no
+   timing rings or prompts: one tap always swings on the nearest visible cable. */
 function drawCables(c) {
   const p = G.player;
-  const pv = G.preview;
-  const prevA = pv ? pv.anchor : null;
   for (const a of G.anchors) {
     if (a.x < -70 || a.x > W + 90) continue;
     const plugY = a.y + a.len;
-    if (a === p.anchor && p.attached) {
-      drawCableLine(c, a.x, a.y + 16, p.hx, p.hy, a.kind, { taut: true, tension: Math.min(1.6, Math.abs(p.om) * 0.5), width: 11, phase: a.seed });
+    if (p.swing && p.cable === a) {
+      const f = clamp(p.swing.t / p.swing.dur, 0, 1);
+      const flex = Math.sin(f * Math.PI);
+      drawCableLine(c, a.x, a.y + 16, p.hx, p.hy, a.kind, { taut: true, tension: 0.5 + 1.3 * flex, width: 11, phase: a.seed });
       drawAnchor(c, a, {});
     } else if (a.state === 'released') {
       const f = clamp(a.relT / a.relDur, 0, 1);
-      const curLen = a.len * (1 - 0.55 * (1 - Math.pow(1 - f, 3)));
-      const ex = a.x + Math.sin(a.relT * 24) * 9 * (1 - f) + Math.sin(f * Math.PI) * 22;
+      const curLen = lerp(a.relFrom, a.relLen, 1 - Math.pow(1 - f, 3));
+      const ex = a.x + Math.sin(a.relT * 26) * 8 * (1 - f);
       const ey = a.y + curLen;
-      if (f < 1) {
-        drawCableLine(c, a.x, a.y + 16, ex, ey, a.kind, { taut: false, sag: 14 * (1 - f), width: 9.5, alpha: 1 - f * 0.3, phase: a.seed });
-        drawAnchor(c, a, {});
-        drawPlug(c, ex, ey, Math.atan2(ey - a.y, ex - a.x), a.kind, { scale: 1.05 });
-      } else {
-        drawAnchor(c, a, {});
-      }
-    } else if (a.used) {
+      drawCableLine(c, a.x, a.y + 16, ex, ey, a.kind, { taut: false, sag: 12 * (1 - f), width: 10, alpha: 1 - f * 0.25, phase: a.seed });
       drawAnchor(c, a, {});
+      drawPlug(c, ex, ey, Math.atan2(ey - a.y, ex - a.x), a.kind, { scale: 1.08 });
     } else {
-      const prev = a === prevA;
-      const ready = prev && (pv.state === 'ready' || pv.state === 'grab');
       drawCableLine(c, a.x, a.y + 16, a.x, plugY, a.kind, { taut: false, sag: 5 + Math.sin(G.t * 1.5 + a.seed) * 2.2, width: 10, phase: a.seed });
-      drawAnchor(c, a, { preview: prev });
-      drawPlug(c, a.x, plugY, Math.PI / 2, a.kind, { held: ready, scale: 1.18 });
+      drawAnchor(c, a, {});
+      drawPlug(c, a.x, plugY, Math.PI / 2, a.kind, { scale: 1.12 });
     }
-  }
-  /* pulsing "next reachable cable" marker on top of the scene */
-  if (prevA && pv && pv.state !== 'idle') {
-    const px = prevA.x, py = prevA.y + prevA.len;
-    const st = pv.state;
-    const col = st === 'preview' ? '#ffe94a' : '#7dff6a';
-    const fast = st === 'ready' || st === 'grab';
-    const rr = 23 + Math.sin(G.t * (fast ? 9 : 3)) * (fast ? 3.2 : 1.8);
-    if (fast) {
-      const g2 = c.createRadialGradient(px, py, 4, px, py, 40);
-      g2.addColorStop(0, 'rgba(160,255,130,0.45)'); g2.addColorStop(1, 'rgba(160,255,130,0)');
-      c.fillStyle = g2; c.fillRect(px - 42, py - 42, 84, 84);
-    }
-    c.save();
-    c.strokeStyle = '#06120a'; c.lineWidth = 7.5; c.setLineDash([9, 6]); c.lineDashOffset = -G.t * (fast ? 46 : 22);
-    c.beginPath(); c.arc(px, py, rr, 0, TAU); c.stroke();
-    c.strokeStyle = col; c.lineWidth = 3.6;
-    c.beginPath(); c.arc(px, py, rr, 0, TAU); c.stroke();
-    c.setLineDash([]);
-    c.restore();
-    const label = st === 'ready' ? 'LET GO!' : st === 'grab' ? 'GRAB!' : 'NEXT CABLE';
-    drawText(c, label, clamp(px, 58, W - 58), py - 40, { font: 'italic 900 14px ' + LOGO_FONT, fill: col, stroke: '#08140a', sw: 5, sx: 1.5, sy: 2 });
   }
 }
 
@@ -3020,7 +2898,7 @@ function drawMenu(c) {
   c.fillStyle = 'rgba(0,20,60,0.25)'; c.fillRect(-sw / 2 + 4, -sh / 2 + 5, sw, sh);
   c.fillStyle = '#fff3b8'; c.fillRect(-sw / 2, -sh / 2, sw, sh);
   c.fillStyle = '#ffe680'; c.fillRect(-sw / 2, -sh / 2, sw, 4);
-  const items = ['Grab the Cable!', 'Let Go to Swing!', 'Dodge Errors!', 'Eat Bananas!'];
+  const items = ['Tap / Space to Swing!', 'Grab the Cable!', 'Dodge Errors!', 'Eat Bananas!'];
   const ifs = sw < 172 ? 10.5 : 12.5;
   items.forEach((txt, i) => {
     const iy = -sh / 2 + 19 + i * (sh - 22) / 4;
@@ -3208,7 +3086,7 @@ function drawPaused(c) {
   winChrome(c, dw, dh, { title: 'FlappyBonzi.exe - Paused', appIcon: '#f0a000', titleH: 19, titleY: 5, titleSize: 11, closeSize: 16 });
   dlgWarnIcon(c, 14, 40, 30);
   drawText(c, 'Bonzi is taking a little break.', 52, 48, { font: 'bold 13px ' + UI_FONT, fill: '#000', align: 'left' });
-  drawText(c, 'Tap or press SPACE to keep swinging.', 52, 68, { font: 'bold 11px ' + UI_FONT, fill: '#333', align: 'left' });
+  drawText(c, 'Tap or press SPACE to swing.', 52, 68, { font: 'bold 11px ' + UI_FONT, fill: '#333', align: 'left' });
   drawText(c, '(Your computer is probably fine.)', 52, 86, { font: 'italic 10px ' + UI_FONT, fill: '#555', align: 'left' });
   /* local coordinates: hot() maps them through the active translate(dx, dy) */
   hot('resume', 0, 0, dw, dh);
@@ -4652,7 +4530,7 @@ function onDown(e) {
   if (id) { handleButton(id); return; }
   switch (G.state) {
     case 'menu': audioUnlock(); sfx('click'); startGame(); break;
-    case 'play': swingTap(); break;
+    case 'play': flap(); break;
     case 'paused': resumeGame(); break;
     case 'bsod': bsodContinue(); break;
     default: break;
@@ -4704,7 +4582,7 @@ function onKey(e) {
     audioUnlock(G.state === 'menu' && (G.hover !== 'play'));
     switch (G.state) {
       case 'menu': audioUnlock(); sfx('click'); startGame(); break;
-      case 'play': swingTap(); break;
+      case 'play': flap(); break;
       case 'paused': resumeGame(); break;
       case 'bsod': bsodContinue(); break;
       case 'over': case 'blame': sfx('click'); startGame(); break;
@@ -4755,7 +4633,7 @@ function fit() {
     if (G.eggs.bigBanana) G.eggs.bigBanana.x *= k;
     if (G.anchors) for (const a of G.anchors) a.x *= k;
     if (G.releaseFx) for (const fx of G.releaseFx) fx.x *= k;
-    if (G.state === 'play' && G.player && !G.player.attached) { G.player.hx *= k; G.player.x *= k; }
+    if (G.state === 'play' && G.player) { G.player.x *= k; syncHand(G.player); }
   }
 }
 
@@ -4827,8 +4705,8 @@ function boot() {
 window.__FB = {
   G, store, SPR,
   start: () => startGame(),
-  tap: () => { if (G.state === 'play') swingTap(); },
-  flap: () => { if (G.state === 'play') swingTap(); },
+  tap: () => { if (G.state === 'play') flap(); },
+  flap: () => { if (G.state === 'play') flap(); },
   step: (dt) => update(dt),
   setScore: (n) => { G.score = n; },
   triggerEgg: (name) => { triggerEgg(name || null); },
@@ -4852,8 +4730,9 @@ window.__FB = {
   /* cable-swing hooks for the tests */
   swing: () => (typeof swingInfo === 'function' ? swingInfo() : null),
   anchors: () => (G.anchors || []).map((a) => ({ id: a.id, x: a.x, y: a.y, len: a.len, plugX: a.x, plugY: a.y + a.len, kind: a.kind, era: a.era, state: a.state, used: a.used })),
-  preview: () => (G.preview ? { state: G.preview.state, anchorId: G.preview.anchor ? G.preview.anchor.id : null, gx: G.preview.gx } : null),
+  preview: () => null,
   releaseLog: () => (G.releaseLog || []).map((r) => Object.assign({}, r)),
+  flapLog: () => (G.flapLog || []).map((r) => Object.assign({}, r)),
   /* studio panel hooks for the tests */
   panel: () => (window.__studioPanel ? window.__studioPanel.getState() : null),
   studioLink: () => (window.__studioPanel ? window.__studioPanel.linkEl : null),
