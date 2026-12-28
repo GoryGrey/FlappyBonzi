@@ -113,11 +113,19 @@ values directly.
    `voice=Adult Male #2, American English (TruVoice)`, `pitch=140`, `speed=157`.
    The service runs the real 1998 TruVoice engine (`tetyys`, SAPI4 online
    generator). It was used as an offline build step only.
-2. Returned WAVs (11 kHz mono 16-bit) were trimmed of leading/trailing silence
-   and encoded with ffmpeg to 22.05 kHz mono MP3 at 32 kbit/s.
-3. All 32 clips (152 KB total) are embedded as Base64 `data:audio/mpeg` URIs
-   (~129 KB of inline JS). The game never contacts any TTS service and needs no
-   installed speech engine.
+2. Returned WAVs (11 kHz mono 16-bit) are trimmed of leading/trailing silence
+   with a two-pass ffmpeg `silenceremove` recipe (trim start, reverse, trim
+   start, reverse) and encoded to 22.05 kHz mono MP3 at 32 kbit/s. The earlier
+   single-pass `stop_periods=1` recipe cut every clip at its first internal
+   pause (a 4 s sentence became 0.15 s); the two-pass recipe keeps the whole
+   sentence. All 62 clips were re-encoded from the saved WAVs.
+3. All 62 clips (about 750 KB of MP3, 1.0 MB as Base64) are embedded as
+   `data:audio/mpeg` URIs in `index.html`. The game never contacts any TTS
+   service and needs no installed speech engine.
+4. New lines use the same renderer, voice, pitch and speed, so every line is
+   the same authentic TruVoice "Sydney" voice. Each line has a matching
+   subtitle; the game's voice manager plays one line at a time with priorities,
+   spacing gaps and anti-repetition (see README).
 
 ### Dialogue list (all voiced)
 
@@ -125,6 +133,13 @@ values directly.
 | --- | --- |
 | Requested | "Hello, my friend!" · "I regret nothing." · "This is clearly Microsoft's fault." · "Would you like to install another toolbar?" · "Your computer is probably fine." · "I believe I can fly." · "That was an illegal operation." · "Please do not uninstall me." · "Have you considered downloading more RAM?" · "I am definitely not spyware." · "You have disappointed your desktop assistant." · "Perhaps we should restart your computer." · "I blame Internet Explorer." |
 | Extra chatter / events | "Please do not press Alt F4. I live here now." · "Error. Success." · "Please insert disk two." · "You are my best friend. I have read all your files." · "I am not a virus. I am a feature." · "I will be in your system tray if you need me." · "Would you like to play a game? We are already playing one." · "Clippy says hello. I do not trust him." · "That banana was mine." · "Please get off the telephone. I am online." · "Oops. That was probably your fault." · "I am gold now. Do not tell Microsoft." · "You should upgrade your computer. I know a toolbar for that." · "A new record! You have pleased your desktop assistant." · "A fatal exception has occurred. This is clearly Microsoft's fault." · "Buy more RAM today! Operators are standing by." · "I am an artificial intelligence. Please do not tell anyone." · "Would you like to see a funny puppy? Too late. I closed it." · "It is now safe to turn off your computer. Just kidding." |
+| Opening remarks | "Another flight. I have already notified your contacts." · "Remember, the sky is just another desktop." · "Do try not to crash. The paperwork is terrible." |
+| Near misses | "Too close! Do that again and I will tell your mother." · "Careful. That dialog was load bearing." · "Ooh, nearly. I felt that in my toolbar." |
+| Bananas | "Mmm, bananas. My favorite food group." · "That one was almost ripe. You are welcome." · "A golden banana! Now we are both rich." |
+| Streaks | "Three in a row. I am legally required to be impressed." · "Look at you go. I hate it. Keep going." |
+| Era transitions | "Welcome to Windows ninety eight. Please do not touch anything." · "Windows ninety eight. It is like the nineties never ended." · "Welcome to Windows X P. Everything is blissfully blue." · "Service pack two. Now with forty percent more sky." · "Welcome to the Internet. Please ignore the pop ups." · "Internet Explorer has detected a beautiful day. Close it." · "Malware detected. That is me. Please continue." · "The computer is infected. Everything is under control." · "Welcome to the blue screen. This is clearly Microsoft's fault." · "Blue screen of death. My favorite color is blue." |
+| Badges and rare events | "Achievement unlocked. I am telling everyone." · "You have earned a badge. It is shiny and worthless." · "Level up! Your desktop assistant is so proud." · "Golden Bonzi! Double points. Tell no one." |
+| Sarcastic death lines | "Gravity. My only weakness." · "That was a skill issue." · "Have you tried not crashing?" · "I have written your score to the registry. Forever." · "That error dialog was just doing its job." |
 
 Note: the spoken forms of `ram`, `altf4` and a few abbreviations are spelled
 phonetically for the engine; the on-screen subtitles show the written text.
@@ -142,6 +157,15 @@ phonetically for the engine; the on-screen subtitles show the written text.
 - **Error dialogs, IE windows, download boxes, antivirus alerts, Bonzi toolbar,
   taskbar, icons, buttons, clouds, hills, sky, paper notes and logo:** drawn
   procedurally with Canvas 2D (no third-party images or fonts).
+- **Era obstacles:** Windows 98 dialogs (illegal operation, general fault,
+  `A:\` not accessible), XP dialogs (activation, found new hardware, Windows
+  Update), Internet Explorer pop-up prize ads, malware/scareware alerts and
+  BONZI.RIP fatal exceptions — all new variants of the same procedural dialog
+  painter, pre-rendered to 96×78 canvases.
+- **Era backdrops:** each era's clouds, hills and sky gradient are generated in
+  code; level 1 adds a 4×4 dither pattern, level 3 a tile of small pop-up ad
+  banners and a giant faded IE "e", level 4 a tile of falling green code text,
+  level 5 drifting monochrome kernel lines. No external images are used.
 - **Fonts:** system fonts only (Tahoma / Microsoft Sans Serif / Segoe UI /
   Verdana / Arial Black / Lucida Console stacks). No web fonts are loaded.
 
