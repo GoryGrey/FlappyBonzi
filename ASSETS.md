@@ -149,9 +149,16 @@ phonetically for the engine; the on-screen subtitles show the written text.
 
 ## 3. Everything else is original and generated in code
 
-- **Music:** "Bonzi's Skyward Toolbar Blues" — an original 8-bar chiptune loop
-  (C major, 140 BPM) written for this game and synthesized live with Web Audio
-  (square lead, triangle bass, pulse arpeggio, noise drums). No samples.
+- **Music:** six original tracks written for this game as note data and
+  synthesized live with Web Audio (no samples, no arrangements of existing
+  songs): menu "Press Any Key to Begin" (100 BPM, C major) and one per era —
+  "Teal Desktop Shuffle" (132 BPM, C major), "Blissful Hills Forever" (112 BPM,
+  G major), "Pop-Up Polka Panic" (160 BPM, A mixolydian), "Something in the RAM"
+  (124 BPM, E minor) and "Blue Screen Finale" (142 BPM, C harmonic minor).
+  Each is a 32-bar loop (4 sections x 8 bars) with square/triangle lead, bass,
+  arpeggio, pad, bells, drums and fills, and a varied second pass. Short win
+  and lose cues (original arpeggios) play on game over. Music ducks while Bonzi
+  speaks; era changes switch on the next bar line with a short crossfade.
 - **Sound effects:** cable grab, cable release, point, banana, golden banana,
   crash, thud, high score, milestone, click, error ding and start arpeggio — all
   synthesized with Web Audio oscillators and filtered noise.

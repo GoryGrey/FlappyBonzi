@@ -51,7 +51,9 @@ self-contained `index.html`.
   Bonzi passes a column, the next tap grips the next gap's cable (the old one
   springs back to dangle).
 - **Fair, reachable gaps.** Gap centres are generated inside a verified fair
-  band (`SW.GAP_LO..SW.GAP_HI`, 206–258 px on desktop) that the swing and its
+  band (`SW.GAP_LO..SW.GAP_HI`, 218–258 px on desktop; `GAP_LO` was raised from
+  0.34 to 0.36 after real-touch mobile tests showed late grabs cleared high gaps
+  too low) that the swing and its
   tangential exit can reach with margin; the first three gaps are taller and
   later gaps narrow and alternate between the band's high and low side. The
   layout was tuned and checked with a headless bot over desktop and phone
@@ -143,8 +145,8 @@ the menu shows how many eras you have unlocked.
   play when Bonzi is quiet and a gap has passed, and repeated categories avoid
   their last two lines, so he nags without ever exhausting you.
 - Voice starts working after the very first click or tap (clips are decoded at
-  load) and respects the mute setting; muting stops the voice and shows the
-  subtitle only.
+  load) and respects the audio settings (master switch, Bonzi voice switch and
+  its own volume slider); muting stops the voice and shows the subtitle only.
 
 ### Things to look out for
 
@@ -158,8 +160,9 @@ the menu shows how many eras you have unlocked.
 - **Rare Blue Screen of Death** after a good run (score 8+). It is drawn inside
   the game canvas only. It never touches your real computer.
 - **New best?** Bonzi celebrates on his vine.
-- Your **personal best**, **mute setting**, **achievements** and **highest era**
-  are stored in `localStorage` on your own device. Nothing is sent anywhere.
+- Your **personal best**, **audio settings** (master, music, Bonzi voice and
+  sound effects switches and volumes), **achievements** and **highest era** are
+  stored in `localStorage` on your own device. Nothing is sent anywhere.
 
 ---
 
@@ -184,7 +187,22 @@ the menu shows how many eras you have unlocked.
   (CRT/skull icon + label), visible in every state, clickable with mouse or
   touch, opens YouTube in a new tab without swinging Bonzi; no separate panel.
 - Five themed eras with unique backgrounds, obstacle dialogs, cable connectors,
-  music cues, level-up ribbons, Bonzi voice lines and era badges.
+  level-up ribbons, Bonzi voice lines and era badges.
+- Original procedural soundtrack: a menu theme ("Press Any Key to Begin",
+  100 BPM) plus one distinct track per era ("Teal Desktop Shuffle", 132 BPM;
+  "Blissful Hills Forever", 112 BPM; "Pop-Up Polka Panic", 160 BPM;
+  "Something in the RAM", 124 BPM; "Blue Screen Finale", 142 BPM). Each track
+  is a 32-bar loop with its own key, lead, bass, arpeggio, pad, bells, drums,
+  fills and a varied second pass. Era changes switch track on the next bar line,
+  the music ducks while Bonzi speaks, and win/lose stings play on game over.
+  All notes are written for this game and synthesized live with Web Audio; no
+  samples or copyrighted melodies.
+- Accessible **Audio Settings** dialog (gear button next to mute, every state,
+  or `Esc` to close): independent on/off switch and volume slider for Master,
+  Music, Bonzi voice and Sound FX, retro Windows styling, 44 px touch targets,
+  focus outlines and ARIA labels. Changes apply live and persist across
+  reloads. Touching the panel never swings Bonzi; opening it during a run
+  pauses play and closing resumes it.
 - 62 pre-rendered Bonzi voice lines with priority, spacing, anti-repetition and
   matching subtitles.
 - All buttons (menu, mute, pause, game-over, blame chain, score-card modal) are
@@ -250,15 +268,20 @@ playtest automation) and intermediate files are kept outside this distribution.
   gravity, clamps at the ceiling, moves obstacles, cables and bananas at the era
   speed, and `flap()` applies the impulse once per valid input plus the cable
   grip. There is no hold/release state and no autoplay.
-- **Cable swings:** `SW = { HAND_X: -16, HAND_Y: -58, DUR: 0.30, GRAB_FRAC: 0.68,
-  ANCHOR_Y: 14, COLLAR: 19, IDLE_MIN: 86, IDLE_MAX: 128, PLUG: 0.72,
-  ANCHOR: 0.82, REL_DUR: 0.28 }`. `syncHand()` computes the raised-hand palm from
-  body tilt (`hand = body + rotate((-16, -58), rot)`). `spawnPipe()` creates the
-  column's gap and its single `cableBefore` anchor together; `cableForPlayer()`
-  picks the cable before the next column ahead. `grabCable()` holds it for
-  `SW.DUR`; `detachCable()` releases it (the cable snaps back to dangling).
-  `drawCables()` draws the taut cable from the anchor collar to the exact hand
-  position, or the dangling/released cable; it never writes physics state.
+- **Cable swings (real pendulum):** `SW = { HAND_X: -16, HAND_Y: -58,
+  HAND_D: 60.2, ROT0: 0.2686, GRAB_FRAC: 0.347, ANCHOR_Y: 14, COLLAR: 19,
+  GAP_LO: 0.36, GAP_HI: 0.426, APEX: 69.9°, REL: 38.9°, ENERGY_CAP: 1.12,
+  REACH_FWD: 190, REACH_BACK: 76, MAX_TH: 61.3°, MAX_TH_BACK: 55°,
+  MAX_ROPE: 414, BUFFER: 0.46, ADV_FRAC: 0.72, FOLLOW: 1.32, ROT_RATE: 18 }`.
+  `syncHand()` computes the raised-hand palm from body tilt
+  (`hand = body + rotate((-16, -58), rot)`). `spawnPipe()` creates the column's
+  gap and its single cable anchor together. On a tap the hand grips the visible
+  cable; the hand moves on a rigid pendulum around the collar with gravity and
+  energy derived from the grab, capped at `ENERGY_CAP`, and releases
+  automatically on the upswing at `REL` with its tangential velocity. A tap
+  while attached lets go early; a tap that cannot reach yet waits up to
+  `SW.BUFFER`. `drawCables()` draws the taut cable to the exact hand position or
+  the dangling/released cable; it never writes physics state.
 - **Gap generator:** `pickGapCenter()` alternates high/low gap centres with a
   pen-like random flip, growing shifts from 46–76 px to 86–118 px across the eras,
   clamped to `[TOP_GAP + gap/2, GY - BOT_GAP - gap/2]` with `TOP_GAP = BOT_GAP = 62`.
@@ -281,10 +304,16 @@ playtest automation) and intermediate files are kept outside this distribution.
 - **Taskbar button:** `drawStudioTaskbarButton()` in the taskbar draws the
   animated CRT/skull icon (`STUDIO_SKULL` bitmap, flicker, glitch, scanline,
   REC dot) and a self-fitting label; `fit()` gives the canvas the full viewport.
-- **Audio:** music and SFX are synthesized at runtime; voice lines are 22.05 kHz
-  mono MP3s (full sentences, trimmed at both ends) decoded with Web Audio at
-  boot. A small voice manager handles priorities and gaps. `audioUnlock(hold)`
-  can resume the context without starting the game music.
+- **Audio:** the soundtrack (six `TRACKS`, one per menu/era), game-over cues
+  (`CUES.win` / `CUES.lose`) and all SFX are original and synthesized at runtime
+  with Web Audio oscillators and noise; `musicSetEra({quantize})` crossfades on
+  the next bar line, `musicDuck` lowers the music while Bonzi talks. Voice lines
+  are 22.05 kHz mono MP3s (full sentences, trimmed at both ends) decoded with
+  Web Audio at boot. A small voice manager handles priorities and gaps.
+  `audioUnlock(hold)` resumes the context without starting game music. The
+  four-channel mix (master, music, voice, sfx) lives in `store.audio`
+  (`masterOn/Vol`, `musicOn/Vol`, `voiceOn/Vol`, `sfxOn/Vol`) and is saved with
+  the rest of the profile in `localStorage` (`flappybonzi.v1`).
 - **Persistence key:** `flappybonzi.v1` in `localStorage`
   (`best`, `muted`, `ach`, `plays`, `bestBananas`, `seenBsod`, `level`).
 

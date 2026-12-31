@@ -108,8 +108,19 @@ parabola, release is not tangential). That is what the eye reads as "unnatural".
 
 - Pointer Events (`pointerdown`) cover mouse, touch and pen; `touch-action: none`
   and `preventDefault` stop scroll/zoom on the canvas; held input repeats nothing.
-- Audio unlocks only after a user gesture; a persistent mute button exists in
-  every state; keyboard has full parity (`Space`, `↑`, `W`, `Enter`, `M`, `Escape`).
+- Audio unlocks only after a user gesture; a persistent mute button and an
+  Audio Settings dialog (master, music, Bonzi voice, sound effects — each with
+  its own switch and volume slider, saved in `localStorage`) are reachable in
+  every state; keyboard has full parity (`Space`, `↑`, `W`, `Enter`, `M`,
+  `Escape`).
+- Real-input checks: desktop keyboard and emulated-mobile touch playtests send
+  only normal inputs, clear 14+ gaps, and record gameplay with the game's actual
+  audio (Web Audio master routed to MediaRecorder, muxed with ffmpeg). Emulated
+  touch is not a physical-phone test.
+- Mobile tuning evidence: real-touch traces showed tap dispatch within 1–2 ms;
+  the remaining early deaths came from high gaps sitting too low for late
+  grabs. Raising `GAP_LO` from 0.34 to 0.36 (high gap centre 218 px instead of
+  226 px) gave the seeded policy 20/20 gaps on all six seeds at 60 Hz.
 - Performance: one canvas, pre-rendered sprite atlas and background tiles,
   boolean image smoothing off, particle arrays reused, no per-frame allocations of
   scale.
